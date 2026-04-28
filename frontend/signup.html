@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignUp Page</title>
+    <link rel="stylesheet" href="./css/signup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <h1>LearnHub</h1>
+        </div>
+
+        <div class="nav-box">
+            <ul>
+                <li><a href="">Home</a></li>
+                <li><a href="">Courses</a></li>
+                <li><a href="">Profile</a></li>
+            </ul>
+    
+            <div class="nav-actions">
+                <button class="logout-btn">Log out</button>
+            </div>
+        </div>
+    </nav>
+    <header class="login-header signup-header">
+        <h1>Welcome to LearnHub</h1>
+        <p>Best Learning platfrom for upskilling</p>
+    </header>
+    <main>
+        <div class="auth-container">
+            <div class="auth-box">
+                <form id="signupForm">
+                    <div class="box name">
+                        <label for="name">Name: </label>
+                        <input type="text" id="name" name="name" placeholder="Enter your Name" required>
+                    </div>
+                    <div class="box email">
+                        <label for="email">Email: </label>
+                        <input type="email" id="email" name="email" placeholder="Enter your Email" required>
+                    </div>
+    
+                    <div class="box password">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your Password" required>
+                    </div>
+    
+                    <button class="btn sign" type="submit">Sign Up</button>
+                </form>
+                <div class="login-box">
+                    <p>Already have account, please Log In</p>
+                    <button class="btn login">Log In</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>© 2026 LearnHub. All rights reserved.</p>
+    </footer>
+    <script type="module" src="./js/signup.js"></script>
+</body>
+</html>
