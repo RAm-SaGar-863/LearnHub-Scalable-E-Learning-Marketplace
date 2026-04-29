@@ -1,4 +1,4 @@
-# LearnHub-Scalable-E-Learning-Marketplace
+# LearnHub Scalable E-Learning Marketplace
 Built a scalable e-learning marketplace enabling instructors to create and sell courses, featuring structured modules with PDF-based lesson delivery, secure authentication, role-based access, search, and enrollment. it's an production-oriented full-stack e-learning platform built with a strong focus on backend architecture, security, and scalable system design.
 
 ---
