@@ -54,31 +54,16 @@ This project emphasizes:
 
 ---
 
-## 🔍 Search System Design
+## 🔍 Search System
 
-A multi-entity search system built using relational database logic.
-
-### Features:
-
-* Search across Courses, Modules, and Lessons
+* Multi-entity search across Courses, Modules, and Lessons
 * Custom relevance scoring using SQL
-* Business-driven result distribution:
-
-  * 50% Courses
-  * 30% Modules
-  * 20% Lessons
-* Filtering:
-
-  * Price
-  * Rating
-  * Category
-* Sorting:
-
-  * Price (low/high)
-  * Rating
-  * Newest
+* Business-driven result distribution (Courses, Modules, Lessons)
+* Supports filtering (price, rating, category) and sorting
 * Pagination using LIMIT & OFFSET
-* Safe parameterized queries (SQL injection protection)
+* Safe parameterized queries
+
+> Designed for structured search with plans to upgrade to PostgreSQL full-text search for improved performance and ranking.
 
 ### Current Limitations:
 
