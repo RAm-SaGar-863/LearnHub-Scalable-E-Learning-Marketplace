@@ -70,7 +70,7 @@ This project emphasizes:
 * Pagination using LIMIT & OFFSET
 * Safe parameterized queries
 
-> Designed for structured search with plans to upgrade to PostgreSQL full-text search for improved performance and ranking.
+> Designed for structured search, with plans to upgrade to PostgreSQL full-text search for improved performance and relevance ranking.
 
 ---
 ## ⭐ Reviews & Ratings
