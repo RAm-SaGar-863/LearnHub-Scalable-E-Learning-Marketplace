@@ -1,2 +1,233 @@
 # LearnHub-Scalable-E-Learning-Marketplace
 Built a scalable e-learning marketplace enabling instructors to create and sell courses, featuring structured modules with PDF-based lesson delivery, secure authentication, role-based access, search, and enrollment.
+
+
+# LearnHub – Scalable E-Learning Marketplace
+
+A production-oriented full-stack e-learning platform built with a strong focus on backend architecture, security, and scalable system design.
+
+---
+
+## 🚀 Overview
+
+LearnHub enables instructors to create and sell courses while providing students with secure and structured access to learning content.
+
+This project emphasizes:
+
+* Secure authentication systems
+* Event-driven payment workflows
+* Scalable backend architecture
+* Product-level search system design
+
+---
+
+## 🔐 Advanced Authentication & Security
+
+* JWT-based Authentication (Access + Refresh Tokens)
+* Refresh Token Rotation
+* Token Family Management & Revocation
+* Reuse Detection (Prevents replay attacks)
+* Access Token Blacklisting using Redis
+* Secure Logout with token invalidation
+
+---
+
+## 💳 Payment System (Event-Driven Architecture)
+
+* Razorpay Integration
+* Webhook-based Payment Verification
+* Queue + Worker Architecture for async processing
+* Payment Reconciliation & Ledger System
+
+---
+
+## 📚 Course Management System
+
+* Course → Module → Lesson hierarchy
+* Instructor-driven course creation
+* Student enrollment system
+* Dynamic reordering of modules and lessons
+
+---
+
+## 📄 Secure Content Delivery
+
+* PDF-based lesson system
+* Secure file uploads using Multer
+* Token-protected file access
+* Per-request JWT-based secure file streaming
+
+---
+
+## 🔍 Search System Design
+
+A multi-entity search system built using relational database logic.
+
+### Features:
+
+* Search across Courses, Modules, and Lessons
+* Custom relevance scoring using SQL
+* Business-driven result distribution:
+
+  * 50% Courses
+  * 30% Modules
+  * 20% Lessons
+* Filtering:
+
+  * Price
+  * Rating
+  * Category
+* Sorting:
+
+  * Price (low/high)
+  * Rating
+  * Newest
+* Pagination using LIMIT & OFFSET
+* Safe parameterized queries (SQL injection protection)
+
+### Current Limitations:
+
+* Uses `ILIKE` pattern matching (not index-optimized)
+* No full-text search or stemming
+* No typo tolerance or autocomplete
+
+### Planned Improvements:
+
+* PostgreSQL Full-Text Search (`tsvector`, `tsquery`)
+* GIN indexing for performance
+* Ranking using `ts_rank`
+* Migration to dedicated search engine (future)
+
+---
+
+## 🗄️ Database Design (PostgreSQL)
+
+* PostgreSQL as primary database
+* Schema-based modular design:
+
+  * `auth` → authentication & users
+  * `lms` → courses, modules, lessons
+  * `payments` → transactions & ledger
+* Use of triggers & functions for:
+
+  * Data integrity
+  * Automation
+  * Business logic enforcement
+
+---
+
+## ⚡ System Architecture Highlights
+
+* Service-based architecture (Controllers → Services → DB)
+* Role-Based Access Control (RBAC)
+* Redis integration:
+
+  * Token blacklisting
+  * Caching
+* Rate limiting middleware
+* Queue-based background processing
+
+---
+
+## 🏗️ Tech Stack
+
+* **Backend:** Node.js, Express.js
+* **Frontend:** HTML, CSS, JavaScript
+* **Database:** PostgreSQL
+* **Cache & Queue:** Redis
+* **Payments:** Razorpay
+* **File Storage:** Local (designed to scale to cloud like AWS S3)
+
+---
+
+## 📂 Project Structure
+
+```
+LearnHub/
+│
+├── backend/        # APIs, services, workers
+├── frontend/       # UI layer
+├── docs/
+│   └── database/   # SQL schemas & design
+│
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Clone the repository
+
+```
+git clone https://github.com/RAm-SaGar-863/LearnHub-Scalable-E-Learning-Marketplace.git
+cd LearnHub
+```
+
+### 2. Backend setup
+
+```
+cd backend
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file:
+
+```
+PORT=5000
+DB_URL=your_database_url
+JWT_SECRET=your_secret
+REDIS_URL=your_redis_url
+RAZORPAY_KEY=your_key
+RAZORPAY_SECRET=your_secret
+```
+
+### 4. Run the server
+
+```
+npm run dev
+```
+
+---
+
+## 📊 Database Scripts
+
+Available in:
+
+```
+docs/database/
+```
+
+Includes:
+
+* Auth schema
+* LMS schema
+* Payment schema
+* Triggers & functions
+
+---
+
+## 🔮 Future Enhancements
+
+* Video streaming with CDN integration
+* Recommendation system
+* Instructor analytics dashboard
+* Full-text search upgrade
+* Docker & CI/CD pipeline
+
+---
+
+## 👨‍💻 Author
+
+**Ram Sagar Kaduthuri**
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
