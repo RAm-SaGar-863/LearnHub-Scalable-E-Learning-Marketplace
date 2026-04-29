@@ -13,6 +13,7 @@ This project emphasizes:
 * Event-driven payment workflows
 * Scalable backend architecture
 * Product-level search system design
+* Marketplace features (reviews, ratings, admin control)
 
 ---
 
@@ -42,7 +43,13 @@ This project emphasizes:
 * Instructor-driven course creation
 * Student enrollment system
 * Dynamic reordering of modules and lessons
+---
+## 🛠️ Admin & Platform Control
 
+- Centralized admin control with role-based privilege management
+- Manage users, roles (student/instructor)
+- Monitor platform-level activities
+- Control course publishing and access
 ---
 
 ## 📄 Secure Content Delivery
@@ -65,6 +72,12 @@ This project emphasizes:
 
 > Designed for structured search with plans to upgrade to PostgreSQL full-text search for improved performance and ranking.
 
+---
+## ⭐ Reviews & Ratings
+
+- Students can rate and review courses
+- Supports feedback-driven course quality improvement
+- Integrated with course discovery and filtering
 ---
 
 ## 🗄️ Database Design (PostgreSQL)
