@@ -65,19 +65,6 @@ This project emphasizes:
 
 > Designed for structured search with plans to upgrade to PostgreSQL full-text search for improved performance and ranking.
 
-### Current Limitations:
-
-* Uses `ILIKE` pattern matching (not index-optimized)
-* No full-text search or stemming
-* No typo tolerance or autocomplete
-
-### Planned Improvements:
-
-* PostgreSQL Full-Text Search (`tsvector`, `tsquery`)
-* GIN indexing for performance
-* Ranking using `ts_rank`
-* Migration to dedicated search engine (future)
-
 ---
 
 ## 🗄️ Database Design (PostgreSQL)
