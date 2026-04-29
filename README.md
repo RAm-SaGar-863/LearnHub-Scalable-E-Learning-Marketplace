@@ -108,6 +108,14 @@ This project emphasizes:
 * Queue-based background processing
 
 ---
+## 🧠 Key Engineering Highlights
+
+- Implemented secure JWT lifecycle with refresh token rotation and reuse detection
+- Designed event-driven payment system using webhooks, queues, and background workers
+- Built multi-entity search system with custom ranking and result distribution
+- Applied database-level logic using PostgreSQL triggers and functions
+- Implemented secure file streaming using short-lived JWT-based access tokens
+---
 
 ## 🏗️ Tech Stack
 
