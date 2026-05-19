@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Courses</title>
+
+    <link rel="stylesheet" href="./search.css" />
+</head>
+
+<body>
+    <div class="search-page">
+
+        <!-- FLOATING SEARCH HEADER -->
+        <header class="search-header">
+
+            <div class="search-box">
+                <span class="icon">🔍</span>
+
+                <input
+                    type="text"
+                    class="search-input"
+                    placeholder="Search courses, skills, topics..."
+                />
+
+                <button class="search-btn">Search</button>
+            </div>
+
+        </header>
+
+        <div class="search-body">
+
+            <!-- FILTER PANEL -->
+            <aside class="filters">
+
+                <div class="filter-title">Refine results</div>
+
+                <div class="filter-card">
+                    <label>Sort</label>
+                    <select id="sortSelect">
+                        <option value="">Recommended</option>
+                        <option value="price_low">Price: Low → High</option>
+                        <option value="price_high">Price: High → Low</option>
+                    </select>
+                </div>
+
+                <div class="filter-card">
+                    <label>Price Range</label>
+
+                    <div class="range-row">
+                        <input type="number" id="minPrice" placeholder="Min" />
+                        <input type="number" id="maxPrice" placeholder="Max" />
+                    </div>
+
+
+                    <label>Rating</label>
+                    <select id="ratingSelect">
+                        <option value="">All Ratings</option>
+                        <option value="4">4★ & above</option>
+                        <option value="3">3★ & above</option>
+                        <option value="2">2★ & above</option>
+                    </select>
+                </div>
+
+                <button id="applyFiltersBtn" class="apply-btn">
+                    Apply Filters
+                </button>
+
+            </aside>
+
+            <!-- RESULTS -->
+            <main class="results">
+
+                <div class="results-meta">
+                    <h2>Search Results</h2>
+                    <div id="resultsCount"></div>
+                </div>
+
+                <div class="search-grid"></div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initSearchPage }
+            from "./search.controller.js";
+
+        initSearchPage();
+    </script>
+
+</body>
+</html>
