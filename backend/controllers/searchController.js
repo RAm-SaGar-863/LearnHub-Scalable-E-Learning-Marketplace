@@ -16,7 +16,15 @@ exports.search = async (req, res) => {
          } = req.query;
 
         // sanitize
-        q = q.trim();
+        const stopWords = ["with", "for", "the", "a", "an", "of", "to"];
+
+        const keywords = q
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(word => word && !stopWords.includes(word));
+
+        // q = q.trim();
 
         page = Number(page);
         limit = Number(limit);
@@ -31,7 +39,7 @@ exports.search = async (req, res) => {
             rating: rating ? Number(rating) : null
         }
 
-        const data = await searchServices.searchAll({q, page, limit, filters, sort});
+        const data = await searchServices.searchAll({keywords, page, limit, filters, sort});
 
         return res.status(200).json({
             success: true,

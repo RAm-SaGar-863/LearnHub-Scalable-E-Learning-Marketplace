@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - LearnHub</title>
+
+    <link rel="stylesheet" href="../auth.css">
+    <link rel="stylesheet" href="../../../shared/components/navbar/navbar.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div id="navbar"></div>
+
+    <!-- Login Section -->
+    <div class="auth-page">
+
+        <div class="auth-container">
+
+            <h2>Welcome Back</h2>
+            <p>Login to continue learning</p>
+
+            <form class="auth-form" id="loginForm">
+
+                <input type="email" id="email" placeholder="Email" required>
+
+                <input type="password" id="password" placeholder="Password" required>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <p class="redirect">
+                Don’t have an account?
+                <a href="signup.html">Sign up</a>
+            </p>
+
+            <p class="redirect">
+                <a href="forgotPassword.html">Forgot password?</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Navbar injection -->
+    <script type="module">
+        import { renderNavbar } from "../app/shared/components/navbar.js";
+        import { initNavbar } from "../app/shared/components/navbar.controller.js";
+
+        document.getElementById("navbar").innerHTML = renderNavbar();
+
+        initNavbar();
+    </script>
+
+    <!-- Login logic -->
+    <script type="module" src="../app/features/auth/login/login.controller.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - LearnHub</title>
+
+  <link rel="stylesheet" href="./dashboard.css">
+  <link rel="stylesheet" href="../../../shared/components/navbar/navbar.css">
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar"></div>
+
+  <!-- LMS Page -->
+  <div class="lms-page">
+
+    <div class="lms-container">
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <h1>Learn skills that grow your career</h1>
+
+        <p>
+          Explore high quality courses from industry experts
+        </p>
+
+        <button>Explore Courses</button>
+      </section>
+
+      
+      <!-- Search -->
+      <div class="search-wrapper">
+        <div class="search-bar">
+          <input type="text" class="lms-search" placeholder="Search courses..." />
+          
+          <button class="search-btn">Search <span class="search-icon">🔍</span></button>
+        </div>
+      </div>
+      
+      <div class="lms-title">Available Courses</div>
+
+
+      <!-- Course Grid -->
+      <div class="course-grid"></div>
+
+    </div>
+
+  </div>
+
+  <!-- Navbar -->
+  <script type="module">
+    import { renderNavbar } from "../../../shared/components/navbar/navbar.js";
+    import { initNavbar } from "../../../shared/components/navbar/navbar.controller.js";
+    import { initDashboard } from "./dashboard.controller.js"; // ✅ ADD THIS
+
+    document.getElementById("navbar").innerHTML = renderNavbar();
+    initNavbar();
+
+    initDashboard();
+  </script>
+<!--   
+  <script>
+    import { initDashboard } from "./dashboard.controller.js"; // ✅ ADD THIS
+    initDashboard();
+  </script> -->
+
+</body>
+</html>

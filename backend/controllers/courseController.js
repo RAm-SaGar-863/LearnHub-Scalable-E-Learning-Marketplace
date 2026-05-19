@@ -34,7 +34,7 @@ exports.fetchAllCourses = async (req, res) => {
     try{
         const { page = 1, limit = 10 } = req.query;
         const courses = await courseServices.getAllCourses(page, limit);
-        res.json(courses);
+        res.json({success: true, data: courses});
     }catch (err){
         console.error("getAllCourses Error: ", err);
         res.status(500).json({message: "Error fetching courses"});

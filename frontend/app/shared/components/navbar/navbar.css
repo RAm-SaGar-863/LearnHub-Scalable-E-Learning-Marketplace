@@ -1,0 +1,59 @@
+.navbar {
+  height: 60px;
+  width: 100%;
+  background: black;
+  color: white;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-search {
+  padding: 6px;
+  border-radius: 4px;
+  border: none;
+}
+
+.profile {
+  cursor: pointer;
+}
+
+/* dropdown */
+.dropdown {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+
+  background: white;
+  color: black;
+
+  display: none;
+  flex-direction: column;
+
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dropdown a {
+  padding: 10px;
+  text-decoration: none;
+  color: black;
+}
+
+.dropdown a:hover {
+  background: #eee;
+}
+
+.dropdown.show {
+  display: flex;
+}

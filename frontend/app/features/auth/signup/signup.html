@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Signup - LearnHub</title>
+  <link rel="stylesheet" href="../auth.css" />
+</head>
+<body>
+
+    <div class="auth-page">
+        <div class="auth-container">
+            <h2>Create Account</h2>
+        
+            <form class="auth-form" id="signupForm">
+            <input type="text" id="username" placeholder="Username" required />
+            <input type="email" id="email" placeholder="Email" required />
+            <input type="password" id="password" placeholder="Password" required />
+        
+            <button type="submit">Sign Up</button>
+            </form>
+        
+            <p>Already have an account? <a href="login.html">Login</a></p>
+        </div>
+    </div>
+
+  <script type="module" src="../app/features/auth/signup/signup.controller.js"></script>
+
+</body>
+</html>
