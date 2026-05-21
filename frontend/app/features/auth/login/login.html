@@ -46,8 +46,8 @@
 
     <!-- Navbar injection -->
     <script type="module">
-        import { renderNavbar } from "../app/shared/components/navbar.js";
-        import { initNavbar } from "../app/shared/components/navbar.controller.js";
+        import { renderNavbar } from "../../../shared/components/navbar/navbar.js";
+        import { initNavbar } from "../../../shared/components/navbar/navbar.controller.js";
 
         document.getElementById("navbar").innerHTML = renderNavbar();
 
@@ -55,7 +55,8 @@
     </script>
 
     <!-- Login logic -->
-    <script type="module" src="../app/features/auth/login/login.controller.js"></script>
+    <script type="module" src="./login.controller.js"></script>
 
 </body>
 </html>
+

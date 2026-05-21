@@ -168,15 +168,16 @@ function setupCourseClick() {
 
     searchGrid.addEventListener("click", (e) => {
 
-        if (
-            e.target.classList.contains("view-btn")
-        ) {
+        const button =
+            e.target.closest(".view-btn");
+
+        if (button) {
 
             const id =
-                e.target.dataset.id;
+                button.dataset.id;
 
             window.location.href =
-                `../course/course.html?id=${id}`;
+                `../course-details/course-details.html?id=${id}`;
         }
     });
 }

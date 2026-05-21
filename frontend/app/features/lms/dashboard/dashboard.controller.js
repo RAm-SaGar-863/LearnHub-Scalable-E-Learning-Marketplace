@@ -107,49 +107,25 @@ function setupSearch() {
     searchBtn?.addEventListener("click", () => {
         redirectToSearch();
     });
-
-    // searchInput.addEventListener("input", (e) => {
-    //     clearTimeout(debounceTimer);
-
-    //     debounceTimer = setTimeout(() => {
-    //         const value = e.target.value.toLowerCase();
-
-    //         if (value === lastSearch) return;
-    //         lastSearch = value;
-
-    //         // ✅ reset when input is empty
-    //         if (!value) {
-    //             lastSearch = ""; // ✅ reset
-    //             renderCourses(allCourses);
-    //             return;
-    //         }
-
-    //         const filtered = allCourses.filter(course =>
-    //             (course.title || "").toLowerCase().includes(value) ||
-    //             (course.description || "").toLowerCase().includes(value)
-    //         );
-
-    //         renderCourses(filtered);
-    //     }, 300);
-    // });
 }
 
 
+
+
 function setupCourseClick() {
+
     courseGrid.addEventListener("click", (e) => {
-        
-        // 🎯 Retry button
-        if (e.target.id === "retryBtn") {
-            loadCourses();
-            return;
-        }
 
-        // 🎯 View course
-        if (e.target.classList.contains("view-btn")) {
-            const id = e.target.dataset.id;
+        const button =
+            e.target.closest(".view-btn");
 
-            // navigate
-            window.location.href = `../course/course.html?id=${id}`;
+        if (button) {
+
+            const id =
+                button.dataset.id;
+
+            window.location.href =
+                `../course-details/course-details.html?id=${id}`;
         }
     });
 }

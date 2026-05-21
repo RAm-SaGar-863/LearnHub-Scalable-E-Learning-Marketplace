@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Course Details</title>
+
+    <link rel="stylesheet" href="./course-details.css" />
+    <link rel="stylesheet" href="../../../shared/components/navbar/navbar.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div id="navbar"></div>
+
+    <div class="course-page">
+
+        <!-- HERO SECTION -->
+        <section class="course-hero">
+
+            <div class="hero-left">
+
+                <div class="course-badge">
+                    Premium Course
+                </div>
+
+                <h1 class="course-title"></h1>
+
+                <p class="course-subtitle">
+                    Master modern development skills with practical projects and real-world learning.
+                </p>
+
+                <div class="course-meta">
+
+                    <div class="meta-item">
+                        ⭐ <span class="course-rating">0</span>
+                    </div>
+
+                    <div class="meta-item">
+                        👨‍🎓 <span class="rating-count">0 reviews</span>
+                    </div>
+
+                    <div class="meta-item">
+                        👨‍🏫 <span class="instructor-name"></span>
+                    </div>
+
+                </div>
+
+                <div class="hero-actions">
+                    <button class="enroll-btn">
+                        Enroll Now
+                    </button>
+
+                    <button class="wishlist-btn">
+                        ❤️ Wishlist
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- PRICE CARD -->
+            <div class="price-card">
+
+                <div class="price-label">Course Price</div>
+
+                <div class="course-price">₹0</div>
+
+                <div class="price-info">
+                    Lifetime access • Learn at your own pace
+                </div>
+
+                <button class="buy-btn">
+                    Start Learning
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- MAIN CONTENT -->
+        <div class="course-content">
+
+            <!-- LEFT CONTENT -->
+            <div class="content-left">
+
+                <!-- DESCRIPTION -->
+                <section class="content-card">
+                    <h2>About this course</h2>
+
+                    <p class="course-description"></p>
+                </section>
+
+
+                <!-- MODULES -->
+                <section class="content-card">
+
+                    <div class="section-header">
+                        <h2>Course Content</h2>
+
+                        <div class="module-count"></div>
+                    </div>
+
+                    <div class="modules-container"></div>
+
+                </section>
+
+            </div>
+
+
+            <!-- SIDEBAR -->
+            <aside class="content-sidebar">
+
+                <div class="sidebar-card">
+
+                    <h3>What you'll learn</h3>
+
+                    <ul class="learning-list">
+                        <li>Build real-world projects</li>
+                        <li>Master industry concepts</li>
+                        <li>Improve problem solving</li>
+                        <li>Learn production workflows</li>
+                        <li>Become job ready</li>
+                    </ul>
+
+                </div>
+
+
+                <div class="sidebar-card">
+
+                    <h3>Course Features</h3>
+
+                    <div class="feature-item">
+                        🎥 HD video lessons
+                    </div>
+
+                    <div class="feature-item">
+                        📄 PDF resources
+                    </div>
+
+                    <div class="feature-item">
+                        📱 Mobile friendly
+                    </div>
+
+                    <div class="feature-item">
+                        ♾️ Lifetime access
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+
+    <script type="module">
+        import { initCourseDetailsPage }
+            from "./course-details.controller.js";
+
+        import { renderNavbar } from "../../../shared/components/navbar/navbar.js";
+        import { initNavbar } from "../../../shared/components/navbar/navbar.controller.js";
+
+        document.getElementById("navbar").innerHTML = renderNavbar();
+        initNavbar();
+
+        initCourseDetailsPage();
+    </script>
+
+</body>
+
+</html>

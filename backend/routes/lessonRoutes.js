@@ -8,6 +8,9 @@ const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
 const uploadMW = require("../middleware/uploadMiddleware");
 
+
+router.get("/module/:moduleId", lessonController.fetchLessons);
+
 // upload lesson
 router.post(
     "/upload", 
