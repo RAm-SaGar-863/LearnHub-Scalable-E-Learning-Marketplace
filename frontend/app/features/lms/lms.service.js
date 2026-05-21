@@ -1,10 +1,13 @@
 import {apiRequest} from "../../core/api/api.client.js";
 
 export const lmsService = {
+    // home
     getCourses: () => apiRequest("/courses"),
 
+    // course details
     getCourseById: (id) => apiRequest(`/courses/${id}`),
 
+    // search
     searchForCourse: ({
         q = "",
         page = 1,
@@ -28,5 +31,23 @@ export const lmsService = {
         });
 
         return apiRequest(`/search?${params.toString()}`);
-    }
+    },
+
+    //module
+    getModuleByCourseId: (courseId) => apiRequest(`/modules/course/${courseId}`),
+
+    // lesson
+    getLessonsByModule: (moduleId) => apiRequest(`/lessons/module/${moduleId}`),
+
+    getLessonFile: (lessonId) => apiRequest(`/files/lesson/${lessonId}/file`),
+
+    // enrollment
+    enrollCourse: (courseId) => apiRequest(`/courses/${courseId}/enroll`, {
+                                        medthod: "POST"
+    }),
+
+    // user enrolled courses
+    getEnrolledCourses: () => apiRequest("/users/enrollments")
+
+
 }

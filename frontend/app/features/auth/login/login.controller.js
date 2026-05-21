@@ -20,7 +20,7 @@ form.addEventListener("submit", async (e) => {
         alert("Login successful");
 
         // redirect to dashboard
-        window.location.href = "dashboard.html";
+        window.location.href = "../../lms/dashboard/dashboard.html";
 
     } catch (err) {
         alert(err.message);

@@ -80,14 +80,14 @@ exports.lessonCreation = async (req, res) => {
 
 exports.fetchLessons =  async (req, res) => {
     try{
-        const {module_id} = req.params;
-        const lessons = await lessonServices.getLessonByModuleId(module_id);
+        const {moduleId} = req.params;
+        const lessons = await lessonServices.getLessonByModuleId(moduleId);
 
-        if(!lessons || lessons.length === 0){
-            return res.status(404).json({message: "Lesson not found"});
-        }
+        // if(!lessons || lessons.length === 0){
+        //     return res.status(404).json({message: "Lesson not found"});
+        // }
 
-        res.json(lessons);
+        res.status(200).json(lessons || []);
     } catch (err){
         console.error("fetchLessons Error: ", err);
         return res.status(500).json({message: "error fetching lessons"});

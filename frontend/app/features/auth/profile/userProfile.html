@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8" />
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    />
+
+    <title>User Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="./userProfile.css"
+    />
+
+</head>
+
+<body>
+
+    <div class="profile-page">
+
+        <div class="profile-container">
+
+            <!-- LEFT -->
+
+            <div class="profile-sidebar">
+
+                <div class="profile-image-wrapper">
+
+                    <img
+                        id="profileImage"
+                        src="https://placehold.co/200x200"
+                        alt="profile"
+                    />
+
+                </div>
+
+                <h2 id="profileName">
+                    Loading...
+                </h2>
+
+                <p id="profileEmail">
+                    Loading...
+                </p>
+
+            </div>
+
+            <!-- RIGHT -->
+
+            <div class="profile-content">
+
+                <div class="profile-card">
+
+                    <div class="card-header">
+
+                        <h2>
+                            Profile Details
+                        </h2>
+
+                        <button
+                            id="editBtn">
+
+                            Edit Profile
+                        </button>
+
+                    </div>
+
+                    <div class="profile-grid">
+
+                        <div class="profile-item">
+
+                            <span class="label">
+                                Country
+                            </span>
+
+                            <input
+                                type="text"
+                                id="countryInput"
+                                disabled
+                            />
+
+                        </div>
+
+                        <div class="profile-item">
+
+                            <span class="label">
+                                College
+                            </span>
+
+                            <input
+                                type="text"
+                                id="collegeInput"
+                                disabled
+                            />
+
+                        </div>
+
+                        <div class="profile-item">
+
+                            <span class="label">
+                                Work
+                            </span>
+
+                            <input
+                                type="text"
+                                id="workInput"
+                                disabled
+                            />
+
+                        </div>
+
+                        <div class="profile-item">
+
+                            <span class="label">
+                                Profile Picture URL
+                            </span>
+
+                            <input
+                                type="text"
+                                id="profilePicInput"
+                                disabled
+                            />
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        id="saveBtn"
+                        class="hidden">
+
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script
+        type="module"
+        src="./userProfile.controller.js">
+    </script>
+
+</body>
+
+</html>

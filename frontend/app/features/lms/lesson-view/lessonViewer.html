@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8" />
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    />
+
+    <title>Lesson Viewer</title>
+
+    <link
+        rel="stylesheet"
+        href="./lessonViewer.css"
+    />
+
+</head>
+
+<body>
+
+    <div class="viewer-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+
+                <h2>
+                    Course Lessons
+                </h2>
+
+            </div>
+
+            <div
+                id="lessonList"
+                class="lesson-list">
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+
+        <main class="viewer-main">
+
+            <!-- TOPBAR -->
+
+            <div class="topbar">
+
+                <div>
+
+                    <h1 id="lessonTitle">
+                        Loading...
+                    </h1>
+
+                    <p id="lessonMeta">
+                        PDF Lesson
+                    </p>
+
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button id="fullscreenBtn">
+                        Fullscreen
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- PDF CONTAINER -->
+
+            <div
+                id="pdfContainer"
+                class="pdf-container">
+
+            </div>
+
+            <!-- FOOTER NAV -->
+
+            <div class="lesson-navigation">
+
+                <button id="prevLessonBtn">
+                    ← Previous
+                </button>
+
+                <button id="nextLessonBtn">
+                    Next →
+                </button>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js"></script>
+
+    <script
+        type="module"
+        src="./lessonViewer.controller.js">
+    </script>
+
+</body>
+
+</html>
