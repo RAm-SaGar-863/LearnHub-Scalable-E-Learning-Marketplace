@@ -13,5 +13,9 @@ export const authService = {
             method: "POST",
             body: JSON.stringify(data)
         });
+    },
+
+    getProfile: (data) => {
+        return apiRequest("/profile/me/profile")
     }
 };

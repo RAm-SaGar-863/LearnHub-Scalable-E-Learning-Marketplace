@@ -1,215 +1,114 @@
-const BASE_URL =
-    "/api/v1/users";
+// userProfile.controller.js
 
-const profileName =
-    document.getElementById(
-        "profileName"
-    );
+'use strict';
 
-const profileEmail =
-    document.getElementById(
-        "profileEmail"
-    );
+import { authService }
+    from "../auth.service.js";
+
+
+
+// ===============================
+// DOM ELEMENTS
+// ===============================
 
 const profileImage =
-    document.getElementById(
-        "profileImage"
-    );
+    document.getElementById("profileImage");
+
+const profileName =
+    document.getElementById("profileName");
+
+const profileEmail =
+    document.getElementById("profileEmail");
 
 const countryInput =
-    document.getElementById(
-        "countryInput"
-    );
+    document.getElementById("countryInput");
 
 const collegeInput =
-    document.getElementById(
-        "collegeInput"
-    );
+    document.getElementById("collegeInput");
 
 const workInput =
-    document.getElementById(
-        "workInput"
-    );
+    document.getElementById("workInput");
 
 const profilePicInput =
-    document.getElementById(
-        "profilePicInput"
-    );
+    document.getElementById("profilePicInput");
 
-const editBtn =
-    document.getElementById(
-        "editBtn"
-    );
 
-const saveBtn =
-    document.getElementById(
-        "saveBtn"
-    );
+// ===============================
+// LOAD USER PROFILE
+// ===============================
 
-let isEditing = false;
-
-async function loadProfile() {
+async function loadUserProfile() {
 
     try {
 
-        const response =
-            await fetch(
-                `${BASE_URL}/me/profile`,
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${localStorage.getItem(
-                                "accessToken"
-                            )}`
-                    }
-                }
-            );
+        const res =
+            await authService.getProfile();
 
-        const result =
-            await response.json();
+        console.log(res);
 
-        const user =
-            result.data;
+        const user = res.data;
 
-        console.log(user);
-
-        profileName.textContent =
-            user.name || "User";
-
-        profileEmail.textContent =
-            user.email || "No Email";
-
-        countryInput.value =
-            user.country || "";
-
-        collegeInput.value =
-            user.college || "";
-
-        workInput.value =
-            user.work || "";
-
-        profilePicInput.value =
-            user.profile_pic || "";
-
-        if (user.profile_pic) {
-
-            profileImage.src =
-                user.profile_pic;
-        }
+        renderUserProfile(user);
 
     } catch (err) {
 
-        console.error(err);
+        console.error(
+            "Failed to load profile",
+            err
+        );
     }
 }
 
-editBtn.addEventListener(
-    "click",
-    () => {
 
-        isEditing = !isEditing;
+// ===============================
+// RENDER USER PROFILE
+// ===============================
 
-        countryInput.disabled =
-            !isEditing;
+function renderUserProfile(user) {
 
-        collegeInput.disabled =
-            !isEditing;
+    profileImage.src =
+        user.profile_pic ||
+        "https://placehold.co/200x200";
 
-        workInput.disabled =
-            !isEditing;
+    profileName.textContent =
+        user.username || "N/A";
 
-        profilePicInput.disabled =
-            !isEditing;
+    profileEmail.textContent =
+        user.email || "N/A";
 
-        saveBtn.classList.toggle(
-            "hidden",
-            !isEditing
-        );
+    countryInput.value =
+        user.country || "";
 
-        editBtn.textContent =
-            isEditing
-            ? "Cancel"
-            : "Edit Profile";
-    }
-);
+    collegeInput.value =
+        user.college || "";
 
-saveBtn.addEventListener(
-    "click",
-    async () => {
+    workInput.value =
+        user.work || "";
 
-        try {
+    profilePicInput.value =
+        user.profile_pic || "";
+}
 
-            const payload = {
 
-                country:
-                    countryInput.value,
+// ===============================
+// INITIALIZE PAGE
+// ===============================
 
-                college:
-                    collegeInput.value,
+export function initProfileRedirect() {
 
-                work:
-                    workInput.value,
+    const profileBtn =
+        document.getElementById("profile-btn");
 
-                profile_pic:
-                    profilePicInput.value
-            };
+    if (!profileBtn) return;
 
-            const response =
-                await fetch(
-                    `${BASE_URL}/me/profile`,
-                    {
-                        method: "PUT",
+    profileBtn.addEventListener(
+        "click",
+        () => {
 
-                        headers: {
-                            "Content-Type":
-                                "application/json",
-
-                            Authorization:
-                                `Bearer ${localStorage.getItem(
-                                    "accessToken"
-                                )}`
-                        },
-
-                        body: JSON.stringify(
-                            payload
-                        )
-                    }
-                );
-
-            const result =
-                await response.json();
-
-            console.log(result);
-
-            alert(
-                "Profile updated successfully"
-            );
-
-            isEditing = false;
-
-            countryInput.disabled = true;
-            collegeInput.disabled = true;
-            workInput.disabled = true;
-            profilePicInput.disabled = true;
-
-            saveBtn.classList.add(
-                "hidden"
-            );
-
-            editBtn.textContent =
-                "Edit Profile";
-
-            if (payload.profile_pic) {
-
-                profileImage.src =
-                    payload.profile_pic;
-            }
-
-        } catch (err) {
-
-            console.error(err);
+            window.location.href =
+                "../../features/auth/profile/userProfile.html";
         }
-    }
-);
+    );
+}
 
-loadProfile();
+loadUserProfile();

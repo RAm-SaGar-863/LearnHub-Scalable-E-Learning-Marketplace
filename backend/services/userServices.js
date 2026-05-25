@@ -9,6 +9,7 @@ exports.getUserProfile = async (userId) => {
         SELECT 
             u.userid,
             u.username,
+            u.email,
             p.profile_pic,
             p.country,
             p.college,
