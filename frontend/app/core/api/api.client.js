@@ -8,6 +8,12 @@ const BASE_URL = "http://localhost:5000/api/v1";
 let isRefreshing = false;
 
 export async function apiRequest(endpoint, options = {}) {
+
+    const {
+        responseType = "json",
+        ...fetchOptions
+    } = options;
+
     try {
         
         const accessToken =
@@ -16,7 +22,7 @@ export async function apiRequest(endpoint, options = {}) {
         let res = await fetch(
             BASE_URL + endpoint,
             {
-                ...options,
+                ...fetchOptions,
 
                 headers: {
                     "Content-Type": "application/json",
@@ -26,7 +32,7 @@ export async function apiRequest(endpoint, options = {}) {
                             `Bearer ${accessToken}`
                     }),
 
-                    ...options.headers
+                    ...fetchOptions.headers
                 },
 
                 credentials: "include"
@@ -43,11 +49,11 @@ export async function apiRequest(endpoint, options = {}) {
                 res = await fetch(
                     BASE_URL + endpoint,
                     {
-                        ...options,
+                        ...fetchOptions,
                         headers: {
                             "Content-Type": "application/json",
                             Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-                            ...options.headers
+                            ...fetchOptions.headers
                         },
                         credentials: "include"
                     }
@@ -71,12 +77,51 @@ export async function apiRequest(endpoint, options = {}) {
             }
         }
 
-    
-        const data = await res.json();
-    
+        // HANDLE FAILED RESPONSES
+
         if (!res.ok) {
-            throw new Error(data.message || "Request failed");
+
+            let errorMessage =
+                "Request failed";
+
+            try {
+
+                const errorData =
+                    await res.json();
+
+                errorMessage =
+                    errorData.message ||
+                    errorMessage;
+
+            } catch {}
+
+            throw new Error(
+                errorMessage
+            );
         }
+
+    
+        // HANDLE DIFFERENT RESPONSE TYPES
+
+        if (
+            responseType === "blob"
+        ) {
+
+            return await res.blob();
+        }
+
+        if (
+            responseType === "text"
+        ) {
+
+            return await res.text();
+        }
+
+        return await res.json();
+    
+        // if (!res.ok) {
+        //     throw new Error(data.message || "Request failed");
+        // }
     
         return data;
     } catch (err) {

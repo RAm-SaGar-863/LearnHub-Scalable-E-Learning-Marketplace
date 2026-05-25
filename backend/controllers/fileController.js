@@ -24,7 +24,6 @@ exports.getFile = async (req, res) => {
     }
 
 
-
     // 1. Check if user is enrolled
     const isEnrolled = await enrollmentService.isUserEnrolled(
         req.user.id,
