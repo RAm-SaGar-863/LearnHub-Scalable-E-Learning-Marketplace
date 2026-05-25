@@ -1,9 +1,12 @@
+// import {initProfileRedirect} from "../userProfile.controller.js";
+
+
 export function renderNavbar() {
   const token = localStorage.getItem("accessToken");
 
   const isLoggedIn = !!token;
   // console.log(token);
-  console.log("isLogged: ",isLoggedIn);
+  console.log("isLogged: redis",isLoggedIn);
 
   return `
     <div class="navbar">
@@ -24,10 +27,10 @@ export function renderNavbar() {
             isLoggedIn
             ?
             `
-              <a href="../profile/profile.html">
+              <a href="../../auth/profile/userProfile.html">
                 Profile
               </a>
-              <a href="../settings/settings.html">
+              <a href="../../settings/settings.html">
                 Settings
               </a>
               <a href="#" id="logoutBtn">

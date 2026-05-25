@@ -1,16 +1,76 @@
+import { showToast } from "../ui/toast/toast.js";
+import { showModal } from "../ui/modal/modal.js";
+
+
+
 const BASE_URL = "http://localhost:5000/api/v1";
+
+let isRefreshing = false;
 
 export async function apiRequest(endpoint, options = {}) {
     try {
         
-        const res = await fetch(BASE_URL + endpoint, {
-            ...options,
-            headers: {
-                "Content-Type": "application/json",
-                ...options.headers
-            },
-            credentials: "include"
-        });
+        const accessToken =
+            localStorage.getItem("accessToken");
+
+        let res = await fetch(
+            BASE_URL + endpoint,
+            {
+                ...options,
+
+                headers: {
+                    "Content-Type": "application/json",
+
+                    ...(accessToken && {
+                        Authorization:
+                            `Bearer ${accessToken}`
+                    }),
+
+                    ...options.headers
+                },
+
+                credentials: "include"
+            }
+        );
+
+        // Access token expired
+        if (res.status === 401){
+            const refreshed = await refreshAccessToken();
+
+            if (refreshed){
+    
+                // Retry Original request
+                res = await fetch(
+                    BASE_URL + endpoint,
+                    {
+                        ...options,
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+                            ...options.headers
+                        },
+                        credentials: "include"
+                    }
+                );
+            } else{
+
+                showModal(
+                    {
+                        title: "Session expired",
+                        message: "Your session is expired, please Login again",
+                        buttonText: "Login Again",
+                        onConfirm: logoutUser
+                        
+                    }
+                );
+
+                throw new Error(
+                    "Session expired"
+                );
+
+            }
+        }
+
     
         const data = await res.json();
     
@@ -23,4 +83,84 @@ export async function apiRequest(endpoint, options = {}) {
         console.error("API Error:", err);
         throw err;
     }
+}
+
+async function refreshAccessToken() {
+
+    try {
+
+        // Prevent multiple refresh calls
+        if (isRefreshing){
+            return false;
+        }
+
+        isRefreshing = true;
+
+        const res = await fetch(
+            BASE_URL + "/auth/refresh",
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        isRefreshing = false;
+
+        if (!res.ok){
+            return false;
+        }
+
+        const data = await res.json();
+
+        // Store new access token
+        localStorage.setItem(
+            "accessToken",
+            data.accessToken
+        );
+
+        return true;
+
+    } catch {
+
+        isRefreshing = false;
+
+        return false;
+    }
+}
+
+async function logoutUser() {
+
+    try {
+
+        const accessToken =
+            localStorage.getItem("accessToken");
+
+        await fetch(
+            BASE_URL + "/auth/logout",
+            {
+                method: "POST",
+
+                credentials: "include",
+
+                headers: {
+                    Authorization:
+                        `Bearer ${accessToken}`
+                }
+            }
+        );
+
+    } catch (err){
+
+        console.error(
+            "Logout Failed",
+            err
+        );
+    }
+
+    localStorage.clear();
+
+    sessionStorage.clear();
+
+    window.location.href =
+        "../../features/auth/login/login.html";
 }
