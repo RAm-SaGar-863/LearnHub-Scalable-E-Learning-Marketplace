@@ -39,11 +39,17 @@ export const lmsService = {
     // lesson
     getLessonsByModule: (moduleId) => apiRequest(`/lessons/module/${moduleId}`),
 
+    // get lesson
     getLessonFile: (lessonId) => apiRequest(`/files/lesson/${lessonId}/file`),
+
+    streamLessonFile: (url) => apiRequest(`/files${url}`,{
+                responseType: "blob"
+            }),
+
 
     // enrollment
     enrollCourse: (courseId) => apiRequest(`/courses/${courseId}/enroll`, {
-                                        medthod: "POST"
+                                        method: "POST"
     }),
 
     // user enrolled courses

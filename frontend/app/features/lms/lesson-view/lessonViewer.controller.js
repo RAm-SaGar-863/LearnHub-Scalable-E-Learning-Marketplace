@@ -1,47 +1,33 @@
+
+import { apiRequest } from "../../../core/api/api.client.js";
+import { lmsService}
+from "../lms.service.js";
+
 const params =
     new URLSearchParams(
         window.location.search
     );
 
 const lessonId =
-    params.get("lessonId");
+    params.get("id");
+
+const pdfjsLib = window.pdfjsLib;
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js";
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 async function loadSecurePDF() {
 
-    try {
+     try {
 
-        const response =
-            await fetch(
-                `/api/v1/lessons/${lessonId}/stream`,
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${localStorage.getItem(
-                                "accessToken"
-                            )}`
-                    }
-                }
-            );
+        const fileData = await lmsService.getLessonFile(lessonId);
 
-        if (!response.ok) {
-
-            throw new Error(
-                "Unauthorized access"
-            );
-        }
-
-        // SECURE BLOB
-
-        const blob =
-            await response.blob();
+        const blob = await lmsService.streamLessonFile(fileData.url);
 
         const blobUrl =
             URL.createObjectURL(blob);
 
-        renderPDF(blobUrl);
+        await renderPDF(blobUrl);
 
     } catch (err) {
 
@@ -57,8 +43,15 @@ async function renderPDF(url) {
 
     const pdf =
         await pdfjsLib
-        .getDocument(url)
-        .promise;
+            .getDocument(url)
+            .promise;
+
+    const container =
+        document.getElementById(
+            "pdfContainer"
+        );
+
+    container.innerHTML = "";
 
     for (
         let pageNum = 1;
@@ -71,7 +64,7 @@ async function renderPDF(url) {
 
         const viewport =
             page.getViewport({
-                scale: 1.5
+                scale: 1.4
             });
 
         const canvas =
@@ -92,17 +85,19 @@ async function renderPDF(url) {
         canvas.height =
             viewport.height;
 
-        document
-            .getElementById(
-                "pdfContainer"
-            )
-            .appendChild(canvas);
+        container.appendChild(
+            canvas
+        );
 
         await page.render({
-            canvasContext: context,
+            canvasContext:
+                context,
+
             viewport
         }).promise;
     }
+
+    URL.revokeObjectURL(url);
 }
 
 loadSecurePDF();
