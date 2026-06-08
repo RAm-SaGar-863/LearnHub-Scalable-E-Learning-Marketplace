@@ -76,6 +76,38 @@ exports.lessonCreation = async (req, res) => {
 }
 
 
+exports.fetchLesson = async (req, res) => {
+
+    try {
+        
+        console.log(req.params.id);
+        console.log(req.params);
+        const lesson =
+            await lessonServices
+                .getLessonById(
+                    req.params.lessonId
+                );
+
+        if (!lesson) {
+
+            return res.status(404).json({
+                message:
+                    "Lesson not found"
+            });
+        }
+
+        res.json(lesson);
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            message:
+                "Internal Server Error"
+        });
+    }
+};
 
 
 exports.fetchLessons =  async (req, res) => {
@@ -93,6 +125,8 @@ exports.fetchLessons =  async (req, res) => {
         return res.status(500).json({message: "error fetching lessons"});
     }
 }
+
+
 
 
 exports.updateFile = async (req, res) => {
