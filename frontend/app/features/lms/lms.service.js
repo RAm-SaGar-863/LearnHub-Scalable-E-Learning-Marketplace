@@ -40,7 +40,10 @@ export const lmsService = {
     getLessonsByModule: (moduleId) => apiRequest(`/lessons/module/${moduleId}`),
 
     // get lesson
-    getLessonFile: (lessonId) => apiRequest(`/files/lesson/${lessonId}/file`),
+    getLessonFile: (lessonId) => apiRequest(`/files/lesson/${lessonId}/file`), 
+
+    // fetch lesson data
+    getLessonData: (lessonId) => apiRequest(`/lessons/lesson/${lessonId}`),
 
     streamLessonFile: (url) => apiRequest(`/files${url}`,{
                 responseType: "blob"

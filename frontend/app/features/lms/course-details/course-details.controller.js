@@ -157,7 +157,7 @@ modulesContainer.innerHTML =
 
 
     initAccordion();
-    initLessonNavigation();
+    initLessonNavigation(course.id);
 
 }
 
@@ -189,7 +189,7 @@ function initAccordion() {
 }
 
 
-function initLessonNavigation() {
+function initLessonNavigation(courseId) {
 
     const lessons =
         document.querySelectorAll(".lesson-item");
@@ -203,7 +203,7 @@ function initLessonNavigation() {
                 lesson.dataset.lessonId;
 
             window.location.href =
-                `../lesson-view/lessonViewer.html?id=${lessonId}`;
+                `../lesson-view/lessonViewer.html?courseId=${courseId}&lessonId=${lessonId}`;
         });
     });
 }

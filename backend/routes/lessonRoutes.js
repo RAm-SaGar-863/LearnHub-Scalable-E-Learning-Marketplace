@@ -11,6 +11,8 @@ const uploadMW = require("../middleware/uploadMiddleware");
 
 router.get("/module/:moduleId", lessonController.fetchLessons);
 
+router.get("/lesson/:lessonId", lessonController.fetchLesson);
+
 // upload lesson
 router.post(
     "/upload", 
