@@ -3,6 +3,10 @@
 const db = require("../config/db");
 const client = require("../config/redis");
 
+const fileServices = require("./fileServices");
+const lessonServices = require("./lessonServices");
+const courseServices = require("./courseServices");
+
 exports.createModule = async ({course_id, title, order_index}) => {
     const result = await db.query(
         `
@@ -16,8 +20,9 @@ exports.createModule = async ({course_id, title, order_index}) => {
     return result.rows[0];
 };
 
-exports.getModuleByCourse = async (courseId) => {
-    const result = await db.query(
+exports.getModuleByCourse = async (client = db, courseId) => {
+    // console.log("i am courseId inside getModuleByCourse: ",courseId);
+    const result = await client.query(
         `
         SELECT * FROM lms.modules
         WHERE course_id = $1
@@ -26,11 +31,14 @@ exports.getModuleByCourse = async (courseId) => {
         [courseId]
     );
 
+
+
+    // console.log("priniting module: ", result);
     return result.rows
 };
 
-exports.getModuleById = async (module_id) => {
-    const result = await db.query(
+exports.getModuleById = async (client = db,module_id) => {
+    const result = await client.query(
         `
         SELECT * FROM lms.modules
         WHERE id = $1
@@ -41,7 +49,19 @@ exports.getModuleById = async (module_id) => {
     return result.rows[0];
 };
 
-exports.updateModule = async (moduleId, title) => {
+exports.getModulesCountByCourse = async (courseId, client = db) => {
+    const query = `
+        SELECT COUNT(*) AS total
+        FROM lms.modules
+        WHERE course_id = $1
+    `;
+
+    const result = await client.query(query, [courseId])
+
+    return Number(result.rows[0].total);
+}
+
+exports.updateModule = async (client, moduleId, title) => {
     const result = await db.query(
         `
         UPDATE lms.modules
@@ -300,29 +320,42 @@ exports.bulkReorderModules = async (courseId, reorderList) => {
 };
 
 
-exports.deleteModule = async (moduleId, userId) => {
-    const client = await db.connect();
+exports.deleteModule = async (client, moduleId, userRole) => {
+    const error = {};
     try{
-        await client.query("BEGIN");
-
         //1. Get Lesson
-        const module = await getModuleById(moduleId);
+        const module = await exports.getModuleById(client, moduleId);
         if(!module){
-            return res.status(404).json({message: "lesson not found"});
+            error.message = "module not found";
+            error.statusCode = 404;
+            throw error;
         }
 
         //2. Get Course
-        const course = await lessonServices.getCourseByModuleId(module.course_id);
+        const course = await courseServices.getCourseById(client, module.course_id);
         if(!course){
-            return res.status(404).json({message: "course not found"});
+            error.message = "course not found";
+            error.statusCode = 404;
+            throw error;
         }
 
-        if (String(course.instructor_id) !== String(userId)){
-            return res.status(403).json({message: "Not allowed"});
+        if ("admin" !== String(userRole)){
+            error.message = "Not Allowed";
+            error.statusCode = 403;
+            throw error;            
         }
 
         const oldIndex = module.order_index;
         const courseId = module.course_id;
+
+        //3. Fetech lessons 
+        const moduleLessons = await client.query(
+            `
+            SELECT content_url FROM lms.lessons
+            WHERE module_id = $1
+            `,
+            [moduleId]
+        );
 
         //4. Delete module (lessons auto delete)
         await client.query(
@@ -333,18 +366,20 @@ exports.deleteModule = async (moduleId, userId) => {
         // 5. Shift remaining modules
         await client.query(
             `
-            UPDATE lms.lessons
+            UPDATE lms.modules
             SET order_index = order_index - 1
             WHERE course_id = $1 AND order_index > $2
-            `
+            `,
             [courseId, oldIndex]
         );
 
-        await client.query("COMMIT");
+
+        // //6. Deleteing all lessons of module
+        // for (const lesson of moduleLessons.rows) {
+        //     await fileServices.deleteFile(lesson.content_url);
+        // }
+
     }catch (err){
-        await client.query("ROLLBACK");
         throw err;
-    } finally {
-        client.release();
-    }
+    } 
 };

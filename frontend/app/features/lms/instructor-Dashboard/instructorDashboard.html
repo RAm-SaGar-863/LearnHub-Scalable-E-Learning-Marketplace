@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard</title>
+
+    <link rel="stylesheet" href="./instructorDashboard.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            LMS
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="#" class="menu-item active">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-book"></i>
+                Courses
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-comments"></i>
+                Comments
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-users"></i>
+                Students
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-chart-pie"></i>
+                Analytics
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-gear"></i>
+                Settings
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navbar -->
+        <header class="topbar">
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    id="courseSearchInput"
+                    type="text"
+                    placeholder="Search courses..."
+                >
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="notification-btn">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <div class="profile">
+
+                    <div>
+                        <h4 id="instructorName">Instructor</h4>
+
+                        <span id="instructorRole">
+                            Instructor
+                        </span>
+                    </div>
+
+                    <img
+                            id="instructorAvatar"
+                            src="https://i.pravatar.cc/150?img=12"
+                            alt="Profile"
+                    >
+
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+
+            <h1>
+                Welcome back,
+                <span id="welcomeInstructorName">
+                    Instructor
+                </span>!
+            </h1>
+
+            <p>
+                Here's what's happening with your courses.
+            </p>
+
+        </section>
+
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+
+                <div>
+                    <h2 id="totalCourses">
+                        24
+                    </h2>
+
+                    <p>Total Courses</p>
+                </div>
+
+                <i class="fa-solid fa-book"></i>
+
+            </div>
+
+
+            <div class="stat-card purple">
+
+                <div>
+                    <h2 id="reviewCourses">
+                        6
+                    </h2>
+
+                    <p>Courses In Review</p>
+                </div>
+
+                <i class="fa-solid fa-clock"></i>
+
+            </div>
+
+
+            <div class="stat-card yellow">
+
+                <div>
+                    <h2 id="publishedCourses">
+                        15
+                    </h2>
+
+                    <p>Published Courses</p>
+                </div>
+
+                <i class="fa-solid fa-rocket"></i>
+
+            </div>
+
+
+            <div class="stat-card red">
+
+                <div>
+                    <h2 id="rejectedCourses">
+                        3
+                    </h2>
+
+                    <p>Rejected Courses</p>
+                </div>
+
+                <i class="fa-solid fa-circle-xmark"></i>
+
+            </div>
+
+        </section>
+
+
+        <!-- Courses Section -->
+        <section class="courses-section">
+
+            <div class="section-header">
+
+                <h2>
+                    Course Listing
+                </h2>
+
+                <button id="createCourseBtn" class="create-course-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Course
+                </button>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="courses-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Course Name</th>
+                        <th>Status</th>
+                        <th>Price</th>
+                        <th>Students</th>
+                        <th>Rating</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="courseTableBody">
+
+                    <!-- Render dynamically -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script type="module"
+        src="./instructorDashboard.controller.js">
+</script>
+
+</body>
+</html>

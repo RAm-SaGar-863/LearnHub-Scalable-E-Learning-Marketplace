@@ -10,6 +10,7 @@ exports.getUserProfile = async (userId) => {
             u.userid,
             u.username,
             u.email,
+            u.role,
             p.profile_pic,
             p.country,
             p.college,

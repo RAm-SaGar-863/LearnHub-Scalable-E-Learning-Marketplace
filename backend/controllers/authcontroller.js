@@ -126,6 +126,7 @@ exports.login = async (req, res) => {
 
 
 exports.refreshToken = async (req, res) => {
+
     const refreshToken = req.cookies.refreshToken;
 
     if (!refreshToken){
@@ -153,6 +154,7 @@ exports.refreshToken = async (req, res) => {
             return res.status(403).json({message: "Invalid session"});
         }
 
+
         // Reuse Detection
         if (dbToken.revoked){
             await authServices.revokeFamily(client, dbToken.family_id);
@@ -174,6 +176,11 @@ exports.refreshToken = async (req, res) => {
         const newRefreshToken = generateRefreshToken(user);
 
         const newHash = hashToken(newRefreshToken);
+
+        console.log("REFRESH");
+        console.log("Incoming:", refreshHash);
+        console.log("DB revoked:", dbToken.revoked);
+        console.log("New:", newHash);
     
         const createdAt = new Date();
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -261,6 +268,9 @@ exports.logout = async (req, res) => {
                 // 🔥 Revoke ALL refresh tokens for this user
                 const decoded = jwt.verify(refreshtoken, process.env.REFRESH_SECRET);
                 const userId = decoded.id;
+
+                console.log("LOGOUT");
+                console.log("User:", userId);
 
                 await authServices.revokeAllUserTokens(client, userId);
                 

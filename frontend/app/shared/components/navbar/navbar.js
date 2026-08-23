@@ -6,7 +6,12 @@ export function renderNavbar() {
 
   const isLoggedIn = !!token;
   // console.log(token);
-  console.log("isLogged: redis",isLoggedIn);
+  console.log("isLogged: ",isLoggedIn);
+
+  const user = JSON.parse(localStorage.getItem("user")) || "null"
+  const isInstructor = user?.role === "instructor";
+  console.log("isInstructor: ",isInstructor);
+  console.log(user);
 
   return `
     <div class="navbar">
@@ -30,6 +35,16 @@ export function renderNavbar() {
               <a href="../../auth/profile/userProfile.html">
                 Profile
               </a>
+              ${
+                isInstructor
+                ?
+                `
+                <a href="../../lms/instructor-Dashboard/instructorDashboard.html">
+                  Instructor Dashboard
+                </a>
+                `
+                : ""
+              }
               <a href="../../settings/settings.html">
                 Settings
               </a>

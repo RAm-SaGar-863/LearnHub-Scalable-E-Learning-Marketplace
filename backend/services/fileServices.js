@@ -74,14 +74,6 @@ const processAndStoreFile = async (fileData, module_id) => {
             `module_${module_id}`
         );
 
-        await fs.promises.mkdir(finalDir, { recursive: true });
-
-        const relativePath = path.join(
-            "courses",
-            `course_${module.course_id}`,
-            `module_${module_id}`,
-            uniqueName
-        );
 
         const absolutePath = path.join(baseDir, relativePath);
         const normalizedPath = relativePath.split(path.sep).join("/");
@@ -139,13 +131,8 @@ exports.createLessonWithFile = async ({
 
 
 
-exports.deleteFile =  async (oldIndex, id, content_url) => {
-
-    if (!oldIndex || !id || !content_url){
-        throw err;
-    }
-
-    //3. Delete file
+exports.deleteFile =  async (content_url) => {
+    //Delete file
     const baseDir = path.resolve(__dirname, "../../private_storage");
     const filePath = path.resolve(baseDir, content_url);
 
@@ -153,3 +140,29 @@ exports.deleteFile =  async (oldIndex, id, content_url) => {
         await fs.promises.unlink(filePath);
     }
 };
+
+exports.moveToQuarantine = async(baseDir, delDir, quarntineDir) => {
+
+    try{
+        if (delDir.startsWith(baseDir) && fs.existsSync(delDir)){
+
+            await fs.promises.mkdir(path.dirname(quarantineDir),{ recursive: true });
+            await fs.promises.rename(delDir, quarntineDir);
+            return true
+        }
+
+        return false
+    } catch(err){
+        throw err;
+    }
+}
+
+exports.delFromQuarntine = async (is_commited, is_quarantined, quarntineDir) => {
+    try{
+        if(is_commited && is_quarantined){
+            await fs.promises.rm(quarntineDir, {recursive: true, force: true});
+        }
+    } catch (err){
+        throw err;
+    }
+}

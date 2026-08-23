@@ -18,7 +18,7 @@ router.post(
     "/upload", 
     authMiddleware.authMiddleware, 
     roleMiddleware.allowRoles("instructor"),
-    uploadMW.single("pdf"), 
+    uploadMW.single("file"), 
     lessonController.lessonCreation
 );
 
@@ -26,7 +26,7 @@ router.patch(
     "/:lessonId/file",
     authMiddleware.authMiddleware,
     roleMiddleware.allowRoles("instructor"),
-    uploadMW.single("pdf"),
+    uploadMW.single("file"),
     lessonController.updateFile
 );
 

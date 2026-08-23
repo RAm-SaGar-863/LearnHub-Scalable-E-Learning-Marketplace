@@ -21,12 +21,11 @@ exports.lessonCreation = async (req, res) => {
         }
 
         // console.log("metadata: ", metadata);
-        const {module_id, title, order_index, is_preview} = metadata;
+        const {module_id, title, is_preview} = metadata;
 
-        if (!module_id || !title || order_index === undefined || order_index === null){
+        if (!module_id || !title){
             console.log('module id', module_id);
             console.log('title', title);
-            console.log('order_index', order_index);
 
             return res.status(400).json({ message: "Missing required fields" });
         }
@@ -49,6 +48,8 @@ exports.lessonCreation = async (req, res) => {
             return res.status(401).json({success: false, message: "not allowed"});
         }
 
+        const lessonCount = await lessonServices.getLessonCountByModule(module_id);
+
         // file path
                 // 🔥 Extract data here
         const fileData = {
@@ -62,13 +63,14 @@ exports.lessonCreation = async (req, res) => {
         const lesson = await fileServices.createLessonWithFile({
             title,
             module_id,
-            order_index,
+            order_index: lessonCount,
             is_preview: is_preview ?? false,
             fileData
         });
 
-
+        console.log("lesson creation:", lesson);
         res.status(200).json(lesson);
+
     }catch (err){
         console.error("createLesson Error: ", err);
         return res.status(500).json("Error Creating Lesson");
@@ -392,7 +394,7 @@ exports.deleteLessonController = async (req, res) => {
         const lessonId = req.params.id;
 
         // Authorization
-        if (req.user.role !== "admin") {
+        if (!["admin", "instructor"].includes(req.user.role)) {
             return res.status(403).json({ message: "Unauthorized" });
         }
 

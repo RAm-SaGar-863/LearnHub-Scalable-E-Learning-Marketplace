@@ -1,6 +1,5 @@
 'use strict';
 
-
 const db = require("../config/db");
 
 exports.createCourse = async ({title, description, price, category_id,instructor_id, created_at, updated_at}) => {
@@ -31,8 +30,22 @@ exports.getAllCourses = async (page, limit) => {
     return result.rows;
 };
 
-exports.getCourseById = async (courseId) => {
+exports.getInstructorCourses = async (userId, page, limit) => {
+    // const offset = (page - 1) * limit;
+
     const result = await db.query(
+        `SELECT * FROM lms.courses
+         WHERE instructor_id = $1
+         ORDER BY created_at DESC
+        `,
+        [userId]
+    );
+    
+    return result.rows;
+};
+
+exports.getCourseById = async (client = db,courseId) => {
+    const result = await client.query(
         `
         SELECT * FROM lms.courses
         WHERE id = $1
@@ -81,6 +94,34 @@ exports.getCourseCategory = async (categoryId) => {
     return category;
 }
 
+exports.submitForApproval = async (courseId, userId) => {
+    const result = await db.query(
+        `
+        UPDATE lms.courses
+        SET status = $3
+        WHERE id = $1
+        instructor_id = $2 
+        AND status = 'draft'
+        RETURNING *
+        `,
+        [courseId,userId, "pending_approval"]
+    
+    );
+
+    return result.rows[0];
+}
+
+exports.getCategories = async () => {
+    const result = await db.query(
+        `
+        SELECT id, name
+        FROM lms.categories
+        ORDER BY id
+        `
+    );
+
+    return result.rows;
+}
 
 exports.deleteCourse = async (courseId, userId) => {
     const client = await db.connect();

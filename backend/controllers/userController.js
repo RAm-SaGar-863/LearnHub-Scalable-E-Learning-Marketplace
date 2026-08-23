@@ -11,6 +11,7 @@ exports.fetchUserProfile = async (req, res) => {
         // const { profile_pic, country, college, work } = req.body;
 
         const userProfile = await userServices.getUserProfile(userId);
+        // console.log(userProfile);
 
         res.json({
             success: true,

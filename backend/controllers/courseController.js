@@ -1,6 +1,8 @@
 'use strict';
 
 const courseServices = require("../services/courseServices");
+const moduleServices = require("../services/moduleServices");
+const lessonServices = require("../services/lessonServices");
 
 exports.courseCreation = async (req, res) => {
     try{
@@ -19,8 +21,10 @@ exports.courseCreation = async (req, res) => {
             price,
             category_id,
             instructor_id,
+            is_published: "false",
             created_at: createdAt,
-            updated_at: createdAt
+            updated_at: createdAt,
+            status: "draft"
         });
 
         res.status(200).json(course);
@@ -33,7 +37,32 @@ exports.courseCreation = async (req, res) => {
 exports.fetchAllCourses = async (req, res) => {
     try{
         const { page = 1, limit = 10 } = req.query;
+
         const courses = await courseServices.getAllCourses(page, limit);
+        res.json({success: true, data: courses});
+    }catch (err){
+        console.error("getAllCourses Error: ", err);
+        res.status(500).json({message: "Error fetching courses"});
+    }
+};
+
+exports.fetchCategories = async (req, res) => {
+    try{
+        const courseCategories = await courseServices.getCategories();
+        res.json({success: true, data: courseCategories})
+    } catch (err){
+        console.error("categories error: ", err);
+        res.status(500).json({message: "Error in fetching categories"});
+    }
+}
+
+exports.fetchAllInstructorCourses = async (req, res) => {
+    try{
+        // const { page = 1, limit = 10 } = req.query;
+        const userId = req.user.id;
+        console.log(req.user);
+
+        const courses = await courseServices.getInstructorCourses(userId);
         res.json({success: true, data: courses});
     }catch (err){
         console.error("getAllCourses Error: ", err);
@@ -55,6 +84,68 @@ exports.fetchCourse = async (req, res) => {
         res.status(500).json({message: "Error fetching course"});
     }
 }
+
+exports.getFullCourse = async (req, res) => {
+
+    try{
+        const courseId = req.params.id;
+        const course = await courseServices.getCourseById(courseId);
+    
+        if (!course){
+            return res.status(404).json({success: false, message: "course not found"});
+        }
+    
+        const modules = await moduleServices.getModuleByCourse(courseId);
+
+        // console.log("inside full corse api:",modules);
+        const moduleWithLessons = await Promise.all(
+            modules.map(async (module) => {
+                const lessons = await lessonServices.getLessonByModuleId(module.id);
+                return {
+                    ...module,
+                    lessons
+                }
+            })
+        );
+
+        const courseData = {...course, modules: moduleWithLessons};
+        res.status(200).json({success: true, data: courseData});
+
+    } catch (err){
+        console.error("getFullCourse Error: ", err);
+        res.status(500).json({success: false, message: "error in fetching course"});
+    } 
+
+}
+
+// exports.getCategories = async (req, res) => {
+//     return await courseServices.getCategories();
+// }
+
+exports.fetchCategories = async (req, res) => {
+
+    try {
+
+        const categories =
+            await courseServices.getCategories();
+
+        res.json({
+            success: true,
+            data: categories
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch categories"
+        });
+
+    }
+
+};
 
 exports.updateCourse = async (req, res) => {
     try{
@@ -97,7 +188,7 @@ exports.updateCourse = async (req, res) => {
             return res.status(400).json({message: "No fields to update"});
         }
 
-        if (price < 0) {
+        if (price !== undefined && price < 0) {
             return res.status(400).json({ message: "Invalid price" });
         }
 
@@ -135,4 +226,13 @@ exports.deleteCourseController = async (req, res) => {
     }
 };
 
+
+exports.courseSubmit = async (req, res) => {
+    try{
+
+
+    } catch (err){
+
+    }
+}
 

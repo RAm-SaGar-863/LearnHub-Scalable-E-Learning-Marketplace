@@ -18,8 +18,8 @@ exports.createLesson = async ({module_id, title,order_index, is_preview, content
     return result.rows[0];
 }; 
 
-exports.getLessonByModuleId = async (id) => {
-    const lessons = await db.query(
+exports.getLessonByModuleId = async (id, client = db) => {
+    const lessons = await client.query(
         `
         SELECT * FROM lms.lessons
         WHERE module_id = $1
@@ -31,8 +31,8 @@ exports.getLessonByModuleId = async (id) => {
     return lessons.rows;
 };
 
-exports.getCourseByModuleId = async (module_id) => {
-    const module = await db.query(
+exports.getCourseByModuleId = async (module_id, client = db) => {
+    const module = await client.query(
         `
         SELECT * FROM lms.modules
         WHERE id = $1
@@ -50,8 +50,8 @@ exports.getCourseByModuleId = async (module_id) => {
     return result
 }
 
-exports.getLessonById = async (id) => {
-    const lesson = await db.query(
+exports.getLessonById = async (client = db, id) => {
+    const lesson = await client.query(
         `
         SELECT * FROM lms.lessons
         WHERE id = $1
@@ -62,8 +62,20 @@ exports.getLessonById = async (id) => {
     return lesson.rows[0];
 }
 
-exports.updateLesson = async (moduleId,lessonId, updateData) => {
-    const result = await db.query(
+exports.getLessonCountByModule = async (moduleId, client = db) => {
+    const query = `
+        SELECT COUNT(*) AS total
+        FROM lms.lessons
+        WHERE module_id = $1
+    `;
+
+    const result = await client.query(query, [moduleId])
+
+    return Number(result.rows[0].total);
+}
+
+exports.updateLesson = async (client, moduleId,lessonId, updateData) => {
+    const result = await client.query(
         `
         UPDATE lms.lessons
         SET title = $1, is_preview = $2
@@ -80,8 +92,8 @@ exports.updateLesson = async (moduleId,lessonId, updateData) => {
     return result.rows[0]
 };
 
-exports.updateLessonFile = async (moduleId,lessonId, content_url) => {
-    const result = await db.query(
+exports.updateLessonFile = async (client, moduleId,lessonId, content_url) => {
+    const result = await client.query(
         `
         UPDATE lms.lessons
         SET content_url = $1
@@ -221,50 +233,57 @@ exports.bulkReorderLessons = async (moduleId, reorderList) => {
 };
 
 
-exports.deleteLesson = async (lessonId, userId) => {
-    const client = await db.connect();
+exports.deleteLesson = async (client, lessonId, userRole) => {
     try{
-        await client.query("BEGIN");
-
         //1. Get Lesson
-        const lesson = await lessonServices.getLessonById(lessonId);
+        const lesson = await exports.getLessonById(lessonId, client);
         if(!lesson){
-            return res.status(404).json({message: "lesson not found"});
+            throw new Error("lesson not found");
         }
 
         //2. Get Course
-        const course = await lessonServices.getCourseByModuleId(lesson.module_id);
+        const course = await exports.getCourseByModuleId(lesson.module_id, client);
         if(!course){
-            return res.status(404).json({message: "course not found"});
+            throw new Error("course not found");
         }
 
-        if (course.instructor_id !== userId){
-            return res.status(403).json({message: "Not allowed"});
+        if ("admin" !== userRole){
+            throw new Error("Not allowed");
         }
 
         const oldIndex = lesson.order_index;
         const moduleId = lesson.module_id;
 
-        //3. Delete file
-        await fileServices.deleteFile(oldIndex, moduleId, lesson.content_url);
+        
+        const lesson_content_url = lesson.content_url;
+        
 
-        //4. Delete lesson
+        //3. Delete lesson
+        await client.query(
+            `
+            DELETE FROM lms.lessons
+            where id = $1
+            `,
+            [lessonId]
+        );
+
+        //4. renumber lessons
         await client.query(
             `
             UPDATE lms.lessons
             SET order_index = order_index - 1
             WHERE module_id = $1 AND order_index > $2
-            `
+            `,
             [moduleId, oldIndex]
         );
+        
 
-        await client.query("COMMIT");
+        // //5. Delete file
+        // await fileServices.deleteFile(lesson_content_url);
+        
     }catch (err){
-        await client.query("ROLLBACK");
         throw err;
-    } finally {
-        client.release();
-    }
+    } 
 };
 
 
