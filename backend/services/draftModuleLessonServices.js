@@ -517,7 +517,7 @@ exports.reorderModules = async (courseId, reorderList) => {
 
         await client.query("COMMIT");
 
-        return { message: "Reorder successful" };
+        return { message: "Reordered successful" };
 
     } catch (err) {
         await client.query("ROLLBACK");
@@ -635,7 +635,7 @@ exports.reorderLessons = async (moduleId, reorderList) => {
 };
 
 
-exports.deleteDraftModule = async (draftCourseId, draftModuleId, userRole) => {
+exports.deleteDraftModule = async (draftCourseId, draftModuleId, userId) => {
     const client = await pool.connect();
     const error = {};
     const baseDir = path.resolve(__dirname, "../../private_storage");
@@ -677,7 +677,13 @@ exports.deleteDraftModule = async (draftCourseId, draftModuleId, userRole) => {
             throw error;
         }
 
-        if ("admin" !== String(userRole)){
+        // if ("admin" !== String(userRole)){
+        //     error.message = "Not Allowed";
+        //     error.statusCode = 403;
+        //     throw error;            
+        // }
+
+        if (draftCourse.instructor_id !== userId){
             error.message = "Not Allowed";
             error.statusCode = 403;
             throw error;            
@@ -729,7 +735,7 @@ exports.deleteDraftModule = async (draftCourseId, draftModuleId, userRole) => {
 };
 
 
-exports.deleteDraftLesson = async (draftLessonId, userRole) => {
+exports.deleteDraftLesson = async (draftLessonId, userId) => {
     const client = await pool.connect();
     const error = {};
     const baseDir = path.resolve(__dirname, "../../private_storage");
@@ -759,7 +765,13 @@ exports.deleteDraftLesson = async (draftLessonId, userRole) => {
             throw error;
         }
 
-        if ("admin" !== String(userRole)){
+        // if ("admin" !== String(userRole)){
+        //     error.message = "Not Allowed";
+        //     error.status = 403;
+        //     throw error;
+        // }
+
+        if (Number(draftCourse.instructor_id) !== Number(userId)){
             error.message = "Not Allowed";
             error.status = 403;
             throw error;
@@ -773,7 +785,7 @@ exports.deleteDraftLesson = async (draftLessonId, userRole) => {
         
         lessonPath = path.join(
             baseDir, 
-            draftLesson.filePath
+            draftLesson.file_path
         );
         
         const lessonFileName = path.basename(draftLesson.file_path);

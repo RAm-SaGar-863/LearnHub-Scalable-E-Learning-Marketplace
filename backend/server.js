@@ -68,6 +68,8 @@ app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/enrollments", enrollmentRoutes);
 app.use("/api/v1/profile", userRoutes);
 
+app.use("/api/v1/draftCourse", userRoutes);
+
 
 app.use("/files", express.static(path.join(__dirname,"private_storage")));
 
