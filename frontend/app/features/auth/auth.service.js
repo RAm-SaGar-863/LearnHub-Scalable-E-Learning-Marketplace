@@ -15,7 +15,7 @@ export const authService = {
         });
     },
 
-    getProfile: (data) => {
+    getProfile: () => {
         return apiRequest("/profile/me/profile")
     }
 };

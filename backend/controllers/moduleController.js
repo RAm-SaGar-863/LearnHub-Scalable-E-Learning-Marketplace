@@ -6,9 +6,8 @@ const db = require("../config/db");
 
 exports.moduleCreation = async (req, res) => {
     try{
-        const {course_id, title, order_index} = req.body;
-
-        const course = await courseServices.getCourseById(course_id);
+        const {courseId, title} = req.body;
+        const course = await courseServices.getCourseById(courseId);
 
         if (!course){
             return res.status(404).json({message: "Course Not Found"});
@@ -23,10 +22,13 @@ exports.moduleCreation = async (req, res) => {
             return res.status(403).json({ message: "Unauthorized" });
         }
 
+        const moduleCount = await moduleServices.getModulesCountByCourse(courseId);
+        console.log(moduleCount);
+
         const module = await moduleServices.createModule({
-            course_id,
+            course_id: courseId,
             title,
-            order_index
+            order_index: moduleCount
         });
 
 
@@ -57,34 +59,38 @@ exports.fetchModules = async (req, res) => {
 
 
 exports.updateModule = async (req, res) => {
+
+    const error = {};
+
     try{
         const moduleId = req.params.id;
         const {title} = req.body;
 
         if (req.body.order_index !== undefined) {
-            return res.status(400).json({
-                message: "Use reorder API to change order_index"
-            });
+            error.message = "order_index is undefined";
+            error.statusCode = 403;
+            throw error;
         }
 
         const module = await moduleServices.getModuleById(moduleId);
         if (!module){
-            return res.status(404).json({message: "module not found"});
+            error.message = "module not found";
+            error.statusCode = 404
+            throw error
         }
         console.log("courseId: ", module.course_id);
         const course = await courseServices.getCourseById(module.course_id);
         if (!course){
-            return res.status(404).json({message: "course not found"});
-        }
-
-        // Check Instructor OwnerShip
-        if (course.instructor_id !== req.user.id){
-            return res.status(403).json({message: "Not Allowed"});
+            error.message = "course not found";
+            error.statusCode = 404;
+            throw error;
         }
 
         // Authorization
-        if (!["admin", "instructor"].includes(req.user.role)) {
-            return res.status(403).json({ message: "Unauthorized" });
+        if ("admin" !== req.user.role){
+            error.message = "Not Allowed";
+            error.statusCode = 403
+            throw error;
         }
 
         const updateModule = await moduleServices.updateModule(moduleId, title); 
@@ -92,107 +98,11 @@ exports.updateModule = async (req, res) => {
         return res.status(200).json({message: "module updated", data: updateModule});
 
     } catch(err){
-        console.log("Update Module error: ", err);
-        return res.status(500).json({message: "Internal Server Error"});
-    }
+        return res.status(err.statusCode || 500).json({message: err.message});
+    } 
 };
 
 
-// exports.reOrderModule = async (req, res) => {
-//     try{
-//         const moduleId = req.params.moduleId;
-//         const {order_index} = req.body;
-
-//         console.log("moduleId: ", moduleId);
-//         if (order_index === undefined || isNaN(order_index)) {
-//             return res.status(400).json({ message: "Invalid order_index" });
-//         }
-
-//         const module = await moduleServices.getModuleById(moduleId);
-//         if (!module){
-//             return res.status(404).json({message: "module not found"});
-//         }
-
-//         const course = await courseServices.getCourseById(module.course_id);
-//         if (!course){
-//             return res.status(404).json({message: "course not found"});
-//         }
-
-//         // Check Instructor OwnerShip
-//         if (course.instructor_id !== req.user.id){
-//             return res.status(403).json({message: "Not Allowed"});
-//         }
-
-//         // Authorization
-//         if (!["admin", "instructor"].includes(req.user.role)) {
-//             return res.status(403).json({ message: "Unauthorized" });
-//         }
-
-//         const client = await db.connect();
-
-//         try{
-//             await client.query("BEGIN");
-            
-//             // Efficient count
-//             const countResult = await client.query(
-//                 `SELECT COUNT(*) FROM lms.modules WHERE course_id = $1`,
-//                 [module.course_id]
-//             );
-
-//             const totalModules = parseInt(countResult.rows[0].count);
-//             const maxIndex = totalModules - 1;
-    
-//             let newIndex = parseInt(order_index);
-//             const oldIndex = module.order_index;
-                
-//             // Normalize (0-based)
-//             if (newIndex < 0){
-//                 newIndex = 0;
-//             }else if (newIndex > maxIndex){
-//                 newIndex = maxIndex;
-//             }
-            
-//             if (newIndex === oldIndex){
-//                 await client.query("ROLLBACK");
-
-//                 return res.status(200).json({message: "No change needed"});
-//             }
-
-//             await client.query(
-//                 `UPDATE lms.modules
-//                 SET order_index = -1
-//                 WHERE id = $1`,
-//                 [moduleId]
-//             );
-
-//             // Shift logic
-//             if (newIndex < oldIndex){
-//                 await moduleServices.movingUp(client, module.course_id, newIndex, oldIndex);
-//             } else{
-//                 await moduleServices.movingDown(client, module.course_id, newIndex, oldIndex);
-//             }
-
-//             // Update target
-//             await moduleServices.changeOrder(client, module.course_id, moduleId, newIndex);
-            
-//             await client.query("COMMIT");
-
-//             return res.status(200).json({message: "Reordered Successfully"});
-
-//         }catch (err){
-//             await client.query("ROLLBACK");
-//             console.error("Reorder error: ", err);
-//             throw err;
-//         } finally {
-//             client.release();
-//         }
-
-
-//     } catch(err){
-//         console.log("Update Module error: ", err);
-//         return res.status(500).json({message: "Internal Server Error"});
-//     }
-// };
 
 exports.reOrderModule = async (req, res) => {
     const client = await db.connect();
@@ -200,6 +110,7 @@ exports.reOrderModule = async (req, res) => {
     try {
         const moduleId = req.params.moduleId;
         const { order_index } = req.body;
+        
 
         const module = await moduleServices.getModuleById(moduleId);
         if (!module){
@@ -270,11 +181,11 @@ exports.deleteModuleController = async (req, res) => {
         const moduleId = req.params.id;
 
         // Authorization
-        if (req.user.role !== "admin") {
+        if (!["admin", "instructor"].includes(req.user.role)) {
             return res.status(403).json({ message: "Unauthorized" });
         }
 
-        await moduleServices.deleteModule(moduleId, req.user.id);
+        await moduleServices.deleteModule(moduleId, req.user.role);
 
         return res.status(200).json({
             message: "Module deleted successfully"

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Course</title>
+
+    <link rel="stylesheet" href="./courseCreateEditSubmit.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+<body>
+
+<div class="builder-container">
+
+    <!-- Header -->
+    <header class="builder-header">
+
+        <button id="backBtn" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            
+        </button>
+
+        <div>
+            <h1>Create / Edit Course</h1>
+            <p>Build your course curriculum and submit it for review.</p>
+        </div>
+
+    </header>
+
+
+    <!-- Course Details -->
+    <section class="card">
+
+        <div class="section-header">
+            <h2>Course Details</h2>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Course Title *</label>
+
+                <input
+                        type="text"
+                        id="courseTitle"
+                        placeholder="Enter course title"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label>Category *</label>
+
+                <select id="courseCategory">
+                    <option value="">Select Category</option>
+                </select>
+            </div>
+
+
+            <div class="form-group full-width">
+                <label>Description *</label>
+
+                <textarea
+                        id="courseDescription"
+                        rows="5"
+                        placeholder="Describe your course..."
+                ></textarea>
+            </div>
+
+
+            <div class="form-group">
+                <label>Price</label>
+
+                <input
+                        type="number"
+                        id="coursePrice"
+                        placeholder="0"
+                >
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+            <button id="saveCourseBtn" class="primary-btn">
+                Save Course
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- Curriculum -->
+    <section class="card">
+
+        <div class="section-header">
+
+            <h2>Curriculum</h2>
+
+            <button id="addModuleBtn"
+                    class="primary-btn">
+
+                <i class="fa-solid fa-plus"></i>
+                Add Module
+
+            </button>
+
+        </div>
+
+
+        <div id="modulesContainer">
+
+            <!-- Modules Render Here -->
+
+        </div>
+
+    </section>
+
+    <dialog id="lessonModal">
+
+        <form id="lessonForm" method="dialog">
+
+            <h2 id="lessonModalTitle">Add Lesson</h2>
+
+            <div class="form-group">
+
+                <label for="lessonTitleInput">Lesson Title</label>
+
+                <input
+                    type="text"
+                    id="lessonTitleInput"
+                    required
+                >
+
+            </div>
+
+            <!-- <div class="form-group">
+
+                <label>Index</label>
+
+                <input
+                    type="number"
+                    id="lessonOrderInput"
+                    required
+                >
+
+            </div> -->
+
+            <!-- Current PDF - shown only during EDIT -->
+
+            <!-- <div class="form-group" id="currenctLessonFileGroup" hidden>
+
+                <label>Current PDF</label>
+                <div id="currentLessonFile">
+                    -
+                </div>
+
+            </div> -->
+
+            <div class="form-group">
+
+                <label for="lessonFIleInput">
+                    <span id="lessonFileLabel">
+                        PDF File
+                    </span>
+                </label>
+                <input
+                    type="file"
+                    id="lessonFileInput"
+                    accept=".pdf"
+                    required
+                >
+                <small id="lessonFileHelp" hidden>
+                    Leave empty to keep the current PDF
+                </small>
+
+            </div>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="cancelLessonBtn">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <dialog id="moduleModal">
+
+        <form id="moduleForm" method="dialog">
+
+            <h2>Edit Module</h2>
+
+            <div class="form-group">
+
+                <label>Module Title</label>
+
+                <input
+                    type="text"
+                    id="moduleTitleInput"
+                    required
+                >
+
+            </div>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="cancelModuleBtn">
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Save
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Review -->
+    <section class="card">
+
+        <div class="section-header">
+            <h2>Review & Submit</h2>
+        </div>
+
+        <div class="review-grid">
+
+            <div>
+                <strong>Course:</strong>
+                <span id="reviewTitle">-</span>
+            </div>
+
+            <div>
+                <strong>Category:</strong>
+                <span id="reviewCategory">-</span>
+            </div>
+
+            <div>
+                <strong>Price:</strong>
+                ₹<span id="reviewPrice">0</span>
+            </div>
+
+            <div>
+                <strong>Modules:</strong>
+                <span id="reviewModules">0</span>
+            </div>
+
+            <div>
+                <strong>Lessons:</strong>
+                <span id="reviewLessons">0</span>
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button id="saveDraftBtn"
+                    class="secondary-btn">
+
+                Save Draft
+
+            </button>
+
+
+            <button id="submitReviewBtn"
+                    class="success-btn">
+
+                Submit For Review
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script type="module"
+        src="./courseCreateEditSubmit.controller.js">
+</script>
+
+</body>
+</html>

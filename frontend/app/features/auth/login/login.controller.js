@@ -24,6 +24,20 @@ form.addEventListener("submit", async (e) => {
         // store access token
         localStorage.setItem("accessToken", res.accessToken);
 
+        const profileRes = await authService.getProfile();
+
+        const { userid, username, role} = profileRes.data;
+        console.log(profileRes.data);
+
+        localStorage.setItem(
+            "user", 
+            JSON.stringify({
+                userid,
+                username,
+                role
+            })
+        );
+
 
 
         // redirect to dashboard

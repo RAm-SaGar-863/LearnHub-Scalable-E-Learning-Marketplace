@@ -5,12 +5,15 @@ import { showModal } from "../ui/modal/modal.js";
 
 const BASE_URL = "http://localhost:5000/api/v1";
 
-let isRefreshing = false;
+let refreshPromise = false;
+
+
 
 export async function apiRequest(endpoint, options = {}) {
 
     const {
         responseType = "json",
+        isFormData = false,
         ...fetchOptions
     } = options;
 
@@ -25,7 +28,10 @@ export async function apiRequest(endpoint, options = {}) {
                 ...fetchOptions,
 
                 headers: {
-                    "Content-Type": "application/json",
+                    ...(isFormData
+                        ? {}
+                        : {"Content-Type": "application/json"}
+                    ),
 
                     ...(accessToken && {
                         Authorization:
@@ -51,7 +57,10 @@ export async function apiRequest(endpoint, options = {}) {
                     {
                         ...fetchOptions,
                         headers: {
-                            "Content-Type": "application/json",
+                            ...(isFormData
+                                ? {}
+                                : {"Content-Type": "application/json"}
+                            ),
                             Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
                             ...fetchOptions.headers
                         },
@@ -122,9 +131,7 @@ export async function apiRequest(endpoint, options = {}) {
         // if (!res.ok) {
         //     throw new Error(data.message || "Request failed");
         // }
-    
-        return data;
-    } catch (err) {
+        } catch (err) {
         console.error("API Error:", err);
         throw err;
     }
@@ -132,46 +139,42 @@ export async function apiRequest(endpoint, options = {}) {
 
 async function refreshAccessToken() {
 
-    try {
-
-        // Prevent multiple refresh calls
-        if (isRefreshing){
-            return false;
-        }
-
-        isRefreshing = true;
-
-        const res = await fetch(
-            BASE_URL + "/auth/refresh",
-            {
-                method: "POST",
-                credentials: "include"
-            }
-        );
-
-        isRefreshing = false;
-
-        if (!res.ok){
-            return false;
-        }
-
-        const data = await res.json();
-
-        // Store new access token
-        localStorage.setItem(
-            "accessToken",
-            data.accessToken
-        );
-
-        return true;
-
-    } catch {
-
-        isRefreshing = false;
-
-        return false;
+    // Prevent multiple refresh calls
+    if (refreshPromise){
+        return refreshPromise;
     }
+    
+    refreshPromise = (async () => {
+        try{
+            const res = await fetch(
+                BASE_URL + "/auth/refresh",
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+    
+            if(!res.ok){
+                return false
+            }
+    
+            const data = await res.json();
+    
+            localStorage.setItem("accessToken", data.accessToken);
+    
+            return true;
+        } finally {
+            refreshPromise = null;
+        }
+    
+    })();
+    
+    return refreshPromise;
+
 }
+
+
+
 
 async function logoutUser() {
 
