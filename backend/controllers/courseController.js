@@ -78,10 +78,11 @@ exports.fetchCourse = async (req, res) => {
         if(!course){
             return res.status(404).json({message: "Course not found"});
         }
-
+        
         res.json(course);
     } catch(err){
-        res.status(500).json({message: "Error fetching course"});
+        console.error("Fetch Course", err);
+        res.status(500).json({message: `Error fetching course ${err}`});
     }
 }
 

@@ -5,12 +5,12 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const draftModuleLessonServices = require("./draftModuleLessonServices");
+const draftModuleLessonServices = require("./draftModuleServices");
 const courseServices = require("./courseServices");
 const moduleServices = require("./moduleServices");
 const lessonServices = require("./lessonServices");
-const courseDraftServices = require("./courseDraftServices");
-const draftModuleLessonServices = require("./draftModuleLessonServices");
+const courseDraftServices = require("./draftCourseServices");
+const draftModuleLessonServices = require("./draftModuleServices");
 
 const BASE_DIR = path.resolve(__dirname, "../../private_storage");
 
@@ -45,23 +45,17 @@ const normalizePagination = (page, limit) => {
 exports.getApprovalRequests = async ({
     page = 1,
     limit = 10,
-    status = "pendnig"
 }) => {
     const pagination = normalizePagination(page, limit);
-
-    const allowedStatses = ["pending", "approved", "rejected"];
-
-    if (!allowedStatses.includes(status)){
-        throw new Error("Invalid approval status");
-    }
 
     const countResult = await pool.query(
         `
         SELECT COUNT(*) AS total
-        FROM lms.approval_requests
-        WHERE status = $1
-        `,
-        [status]
+        FROM admin.approval_requests ar
+        INNER JOIN lms.course_drafts cd
+        ON cd.id = ar.course_draft_id
+        
+        `
     );
 
     const result = await pool.query(
@@ -69,30 +63,27 @@ exports.getApprovalRequests = async ({
         SELECT
             ar.id,
             ar.course_draft_id,
-            ar.status,
             ar.submitted_at,
-            ar.reviewed_at,
-            ar.rejection_reason,
 
             cd.existing_course_id,
             cd.title AS course_title,
 
             ar.submitted_by
         
-        FROM lms.approval_requests as ar
+        FROM admin.approval_requests as ar
 
         INNER JOIN lms.course_drafts cd
         ON cd.id = ar.course_draft_id
 
-        WHERE ar.status = $1
+        WHERE cd.status = 'pending'
         ORDER BY ar.submitted_at ASC
-        LIMIT $2
-        OFFSET $3
+        LIMIT $1
+        OFFSET $2
         `,
-        [status, pagination.limit, pagination.offset]
+        [pagination.limit, pagination.offset]
     );
 
-    const total = NUmber(countResult.rows[0].total);
+    const total = Number(countResult.rows[0].total);
 
     return {
         request: result.rows,
@@ -115,16 +106,14 @@ exports.getApprovalRequestDetails = async (approvalRequestId) => {
         SELECT 
             ar.id
             ar.course_draft_id,
-            ar.status,
             ar.submitted_at,
-            ar.reviewed_by,
-            ar.reviewed_at,
-            ar.rejection_reason,
 
             cd.existing_course_id,
             cd.title AS dract_course_title
+
+            ar.submitted_by
         
-        FROM lms.approval_requests ar
+        FROM admin.approval_requests ar
 
         INNER JOIN lms.course_drafts cd
         ON cd.id = ar.course_draft_id
@@ -197,7 +186,7 @@ exports.getApprovalRequestDetails = async (approvalRequestId) => {
                 submitted_at: request.submitted_at,
                 reviewed_by: request.reviewed_by,
                 reviewed_at: request.reviewed_at,
-                rejection_reason: request.rejection_reson
+                rejection_reason: request.rejection_reason
             },
 
             type: "new_course",
@@ -385,14 +374,14 @@ function buildModuleDiff(liveModules, draftModules) {
 
         if (Object.keys(changes).length > 0){
             modified.push({
-                live, 
-                draft,
-                changes
+                live: live, 
+                draft: draft,
+                changes: changes
             });
         } else {
             unchanged.push({
-                live, 
-                draft
+                live: live, 
+                draft: draft
             });
         }
 
@@ -517,16 +506,16 @@ function buildLessonDiff(
         if (Object.keys(changes).length > 0) {
 
             modified.push({
-                live,
-                draft,
-                changes
+                live: live,
+                draft: draft,
+                changes: changes
             });
 
         } else {
 
             unchanged.push({
-                live,
-                draft
+                live: live,
+                draft: draft
             });
         }
     }
@@ -579,85 +568,78 @@ exports.rejectCourseDraft = async ({
 
         await client.query("BEGIN");
 
-
-        // Lock approval request
-
-        const requestResult = await client.query(
+        // Get Approval request
+        const approvalRequestResult = await client.query(
             `
             SELECT
                 id,
                 course_draft_id,
-                status
-
-            FROM lms.approval_requests
-
+                submitted_by,
+                submitted_at 
+            FROM admin.approval_requests
             WHERE id = $1
-
             FOR UPDATE
             `,
             [approvalRequestId]
         );
 
-
-        if (requestResult.rowCount === 0) {
-            throw new Error(
-                "Approval request not found"
-            );
+        if (approvalRequestResult.rowCount === 0) {
+            throw new Error("Approval request not found");
         }
 
+        const approvalRequest = approvalRequestResult.rows[0];
 
-        const request = requestResult.rows[0];
-
-
-        if (request.status !== "pending") {
-
-            throw new Error(
-                "Approval request is no longer pending"
-            );
-        }
-
-
-        // Reject request
-
-        await client.query(
+        // 2. Verify draft is still pending
+        const draftResult = await client.query(
             `
-            UPDATE lms.approval_requests
-
-            SET
-                status = 'rejected',
-                reviewed_by = $1,
-                reviewed_at = NOW(),
-                rejection_reason = $2
-
-            WHERE id = $3
+            SELECT id, status
+            FROM lms.course_drafts
+            WHERE id = $1
+            FOR UPDATE
             `,
-            [
-                adminId,
-                reason,
-                approvalRequestId
-            ]
+            [approvalRequest.course_draft_id]
         );
 
+        if (draftResult.rowCount === 0){
+            throw new Error("Course draft not found");
+        }
 
-        // Unlock draft
+        const draft = draftResult.rows[0];
 
+        if (draft.status !== "pending"){
+            throw new Error("Course draft is not pending approval");
+        }
+
+        // 3. Reject Draft
         await client.query(
             `
             UPDATE lms.course_drafts
+            SET 
+                status = 'rejected',
+                reason = $1,
+                rejected_by = $2,
+                rejected_at = NOW()
+            WHERE id = $3
+            `,
+            [reason, adminId, approvalRequest.course_draft_id]
+        );
 
-            SET status = 'editing'
-
+        // 4. Remove approval request
+        await client.query(
+            `
+            DELETE FROM admin.approval_requests
             WHERE id = $1
             `,
-            [request.course_draft_id]
+            [approvalRequestId]
         );
+
 
 
         await client.query("COMMIT");
 
 
         return {
-            approval_request_id: approvalRequestId,
+            course_draft_id: approvalRequest.course_draft_id,
             status: "rejected",
             rejection_reason: reason
         };
@@ -674,17 +656,18 @@ exports.rejectCourseDraft = async ({
     }
 };
 
+
 exports.approveCourseDraft = async (draftCourse, user) => {
     const error = {};
 
     try{
 
         // snapShot of live & draft course
-        const draftFullCourseSnap = getFullDraftCourse(draftCourse.id);
-        const liveFullCourseSnap = getFullLiveCourse(draftCourse.existing_course_id) || null;
+        const draftFullCourseSnap = await getFullDraftCourse(draftCourse.id);
+        const liveFullCourseSnap = await getFullLiveCourse(draftCourse.existing_course_id) || null;
 
         // merging draft -> live
-        const mergedCourseId = mergeDraftWithLive(draftCourse.id, user.role);
+        const mergedCourseId = await mergeDraftWithLive(draftCourse.id, user.role);
 
         if (!mergedCourseId){
             error.message = "error in merging draft course into live course";
@@ -747,11 +730,10 @@ exports.approveCourseDraft = async (draftCourse, user) => {
         throw err;
         
     }
-
-
 }
 
-async function getFullLiveCourse(client = pool, courseId){
+
+async function getFullLiveCourse(courseId, client = pool){
     try{
         const course = await courseServices.getCourseById(client, courseId);
         const modules = await moduleServices.getModuleByCourse(client, courseId);
@@ -774,7 +756,7 @@ async function getFullLiveCourse(client = pool, courseId){
 }
 
 
-async function getFullDraftCourse(client = pool, draftCourseId){
+async function getFullDraftCourse(draftCourseId, client = pool){
     try{
         const courseDraft = await courseDraftServices.getDraftCourse(client, draftCourseId);
         const modulesDraft = await draftModuleLessonServices.getDraftModulesByCourse(client, draftCourseId);
@@ -990,6 +972,7 @@ async function mergeDraftWithLive(draftCourseId, userRole) {
             }
         }
 
+        // reordering Live modules and lessons
         await reorderOperation(client, moduleReorderList);
 
 

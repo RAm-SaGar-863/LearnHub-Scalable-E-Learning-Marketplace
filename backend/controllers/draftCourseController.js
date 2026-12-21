@@ -1,14 +1,15 @@
 'use strict';
 
-const courseDraftServices = require("../services/courseDraftServices");
+const draftCourseServices = require("../services/draftCourseServices");
 const courseServices = require("../services/courseServices");
-const courseController = require("./courseController");
-const courseDraftServices = require("../services/courseDraftServices");
+const draftModuleServices = require("../services/draftModuleServices");
+const draftLessonServices = require("../services/draftLessonServices");
 
 
 exports.draftCourseCreation = async (req, res) => {
     try{
-        const {oldCourseId = null ,title, description, category_id, price} = req.body;
+        const oldCourseId = req.params.id;
+        const {title, description, category_id, price} = req.body;
 
         const instructor_id = req.user.id;
 
@@ -44,7 +45,7 @@ exports.draftCourseCreation = async (req, res) => {
 
 
 
-            course = await courseDraftServices.createDraftCourse({
+            course = await draftCourseServices.createDraftCourse({
                 existing_course_id: oldCourseId,
                 title: oldCourse.title,
                 description: oldCourse.description,
@@ -56,25 +57,13 @@ exports.draftCourseCreation = async (req, res) => {
                 status: "draft"
             });
 
-            const modules = await moduleServices.getModuleByCourse(oldCourseId);
-            
-            // console.log("inside full corse api:",modules);
-            const moduleWithLessons = await Promise.all(
-                modules.map(async (module) => {
-                    const lessons = await lessonServices.getLessonByModuleId(module.id);
-                        return {
-                            ...module,
-                            lessons
-                        }
-                    })
-            );
 
+            await draftModuleServices.createDraftModulesLessons(course.id, oldCourseId);
             
-
         } else{
             const createdAt = new Date();
     
-            course = await courseDraftServices.createDraftCourse({
+            course = await draftCourseServices.createDraftCourse({
                 existing_course_id: oldCourseId,
                 title,
                 description,
@@ -95,15 +84,72 @@ exports.draftCourseCreation = async (req, res) => {
 };
 
 
+exports.fetchAllInstructorCourses = async (req, res) => {
+    try{
+        // const { page = 1, limit = 10 } = req.query;
+        const userId = req.user.id;
+        console.log(req.user);
+
+        const courses = await draftCourseServices.getInstructorCourses(userId);
+        res.json({success: true, data: courses});
+    }catch (err){
+        console.error("getAllCourses Error: ", err);
+        res.status(500).json({message: "Error fetching courses"});
+    }
+};
+
+exports.fetchAllCourses = async (req, res) => {
+    try{
+        const { page = 1, limit = 10 } = req.query;
+
+        const courses = await draftCourseServices.getAllCourses(page, limit);
+        res.json({success: true, data: courses});
+    }catch (err){
+        console.error("getAllCourses Error: ", err);
+        res.status(500).json({message: "Error fetching courses"});
+    }
+};
 
 
+exports.getFullDraftCourse = async (req, res) => {
+
+    try{
+        const courseId = req.params.id;
+        const course = await draftCourseServices.getDraftCourse(courseId);
+    
+        if (!course){
+            return res.status(404).json({success: false, message: "draftCourse not found"});
+        }
+    
+        const modules = await draftModuleServices.getDraftModuleByCourse(courseId);
+
+        // console.log("inside full corse api:",modules);
+        const moduleWithLessons = await Promise.all(
+            modules.map(async (module) => {
+                const lessons = await draftLessonServices.getDraftLessonByModuleId(module.id);
+                return {
+                    ...module,
+                    lessons
+                }
+            })
+        );
+
+        const courseData = {...course, modules: moduleWithLessons};
+        res.status(200).json({success: true, data: courseData});
+
+    } catch (err){
+        console.error("getFullCourse Error: ", err);
+        res.status(500).json({success: false, message: "error in fetching course"});
+    } 
+
+}
 
 exports.updateCourseDraft = async (req, res) => {
     try{
         const draftCourseId = req.params.id;
         const {title, price, description, category_i} = req.body;
 
-        const course = await courseDraftServices.getCourseById(draftCourseId);
+        const course = await draftCourseServices.getCourseById(draftCourseId);
         if (!course){
             return res.status(404).json({message: "Course Not Found"});
         }
@@ -142,7 +188,7 @@ exports.updateCourseDraft = async (req, res) => {
             return res.status(400).json({ message: "Invalid price" });
         }
 
-        const updateCourse = await courseDraftServices.updateDraftCourse(draftCourseId, updateData);
+        const updateCourse = await draftCourseServices.updateDraftCourse(draftCourseId, updateData);
 
         return res.status(200).json({message: "Course Updated Successfully", data: updateCourse});
 
@@ -162,7 +208,7 @@ exports.deleteCourseController = async (req, res) => {
             return res.status(401).json({success: false, message: "not allowed"});
         }
 
-        await courseDraftServices.deleteDraftCourse(draftCourseId, req.user.role);
+        await draftCourseServices.deleteDraftCourse(draftCourseId, req.user.role);
 
         return res.status(200).json({
             message: "Course deleted successfully"

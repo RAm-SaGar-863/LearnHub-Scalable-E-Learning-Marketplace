@@ -3,7 +3,6 @@
 require("dotenv").config();
 const express = require('express');
 const cors = require('cors');
-const cron = require("node-cron");
 
 const authRoutes = require("./routes/authRoutes");
 const courseRoutes = require("./routes/courseRoutes");
@@ -15,6 +14,8 @@ const searchRoutes = require("./routes/searchRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const userRoutes = require("./routes/userRoutes");
 const enrollmentRoutes = require("./routes/enrollmentRoutes");
+
+const draftRoutes = require("./routes/draftRoutes");
 
 
 const authServices = require("./services/authServices");
@@ -68,37 +69,13 @@ app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/enrollments", enrollmentRoutes);
 app.use("/api/v1/profile", userRoutes);
 
-app.use("/api/v1/draftCourse", userRoutes);
+app.use("/api/v1/draftCourse", draftRoutes);
 
 
 app.use("/files", express.static(path.join(__dirname,"private_storage")));
 
 app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
-
-// ----------------------------------- Background Job Management --------------------------------------
-
-// Refrsh token cleanup
-cron.schedule("0 * * * *", async () => {
-    console.log("Running token cleanup job");
-
-    try{
-        await authServices.deleteExpiredTokens();
-    }catch(err){
-        console.error("Cleanup error:", err);
-    }
-});
-
-// Rest password token cleanup
-cron.schedule("*/5 * * * *", async () => {
-    console.log("Running reset password token cleanup job");
-
-    try{
-        await authServices.delRestPasswordTokens();
-    }catch(err){
-        console.error("Cleanup error:", err);
-    }
-});
 
 
 // starting server

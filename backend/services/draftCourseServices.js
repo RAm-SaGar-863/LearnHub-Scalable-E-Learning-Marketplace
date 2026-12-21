@@ -2,7 +2,22 @@
 
 const db = require("../config/db");
 
-exports.getDraftCourse = async (client, draftCourseId) => {
+
+exports.createDraftCourse = async (data) => {
+    const result = await db.query(
+        `
+        INSERT INTO lms.course_drafts (existing_course_id, title, description, price, category_id,instructor_id, status)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        RETURNING *
+        `,
+        [data.existing_course_id ?? null, data.title, data.description, data.price, data.category_id, data.instructor_id, data.status]
+
+    );
+
+    return result.rows[0];
+};
+
+exports.getDraftCourse = async (draftCourseId, client = db) => {
     try {
         const result = await client.query(
             `
@@ -18,6 +33,68 @@ exports.getDraftCourse = async (client, draftCourseId) => {
     } catch (err) {
         console.error("getDraftCourse error: ", err);
     }
+}
+
+
+
+exports.getInstructorCourses = async (userId, page, limit) => {
+    // const offset = (page - 1) * limit;
+
+    const result = await db.query(
+        `SELECT * FROM lms.course_drafts
+         WHERE instructor_id = $1
+         ORDER BY created_at DESC
+        `,
+        [userId]
+    );
+    
+    return result.rows;
+};
+
+exports.updateDraftCourse = async (courseId, updateData) => {
+    const fields = [];
+    const values = [];
+    let index = 1;
+
+    const allowedFields = ["title", "price", "description", "category_id"];
+
+    for (const [key, value] of Object.entries(updateData)){
+        if(allowedFields.includes(key)){
+            fields.push(`${key} = $${index}`);
+            values.push(value);
+            index++;
+        }
+    }
+
+    const query = `
+        UPDATE lms.course_drafts
+        SET ${fields.join(", ")}
+        WHERE id = $${index}
+        RETURNING *
+    `;
+
+    values.push(courseId);
+
+    const result = await db.query(query, values);
+    return result.rows[0];
+};
+
+
+exports.submitForApproval = async (courseId, userId) => {
+    const result = await db.query(
+        `
+        UPDATE lms.course_drafts
+        SET status = $3
+        WHERE id = $1
+        instructor_id = $2 
+        AND status = 'draft'
+        RETURNING *
+        `,
+        [courseId,userId, "pending_approval"]
+    
+    );
+
+    return result.rows[0];
 }
 
 exports.getDraftCourseByModuleId = async (client = db, draftModuleId) => {

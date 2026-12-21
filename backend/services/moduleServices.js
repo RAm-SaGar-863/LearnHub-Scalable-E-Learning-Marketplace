@@ -1,9 +1,7 @@
 'use strict';
 
 const db = require("../config/db");
-const client = require("../config/redis");
 
-const fileServices = require("./fileServices");
 const lessonServices = require("./lessonServices");
 const courseServices = require("./courseServices");
 
@@ -20,7 +18,7 @@ exports.createModule = async ({course_id, title, order_index}) => {
     return result.rows[0];
 };
 
-exports.getModuleByCourse = async (client = db, courseId) => {
+exports.getModuleByCourse = async (courseId, client = db) => {
     // console.log("i am courseId inside getModuleByCourse: ",courseId);
     const result = await client.query(
         `

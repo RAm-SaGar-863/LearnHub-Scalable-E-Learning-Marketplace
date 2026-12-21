@@ -51,18 +51,20 @@ exports.lessonCreation = async (req, res) => {
         const lessonCount = await lessonServices.getLessonCountByModule(module_id);
 
         // file path
-                // 🔥 Extract data here
+        // Extract data here
         const fileData = {
             tempPath: req.file.path,
             filename: req.file.filename,
-            courseId: course.id,
-            moduleId: module_id
+            originalName: req.file.originalname,
+            mimeType: req.file.mimetype,
+            size: req.file.size
         };
 
-        // 🔥 Call service
-        const lesson = await fileServices.createLessonWithFile({
-            title,
+
+        // Call service
+        const lesson = await fileServices.createLiveLessonWithFile({
             module_id,
+            title,
             order_index: lessonCount,
             is_preview: is_preview ?? false,
             fileData
@@ -133,6 +135,9 @@ exports.fetchLessons =  async (req, res) => {
 
 exports.updateFile = async (req, res) => {
     let newPath;
+    let dbUpdated = false;
+    let isOldFileDeleted = false;
+    let oldFilePath;
 
     try{
         const lessonId = req.params.lessonId;
@@ -160,44 +165,42 @@ exports.updateFile = async (req, res) => {
             return res.status(403).json({ message: "Unauthorized" });
         }
 
-        let updatedPath = lesson.content_url;
+        // No new file → nothing to replace
+        if (!req.file) {
+            return res.status(400).json({
+                message: "New PDF file is required"
+            });
+        }
+
+        oldFilePath = lesson.content_url;
 
         // If new file uploaded → replace old file
-        if (req.file){
-            newPath = await fileServices.processingAndStoreingFile(
-                {
-                    tempPath: req.file.path,
-                    filename: req.file.filename
-                },
-                lesson.module_id
+        newPath = await fileServices.processingAndStoreingFile(
+            {
+                tempPath: req.file.path,
+                filename: req.file.filename
+            },
+            lesson.module_id
 
-            );
-
-            updatedPath = newPath.normalizedPath;
+        );
             
-            await lessonServices.updateLessonFile(lesson.module_id, lessonId, updatedPath);
+        await lessonServices.updateLessonFile(lesson.module_id, lessonId, newPath.normalizedPath);
+        dbUpdated = true;
 
-            if (req.file){
-                const baseDir = path.resolve(__dirname, "../../private_storage");
-                const oldPath = path.resolve(baseDir, lesson.content_url);
-    
-                if (oldPath.startsWith(baseDir) && fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-            
+        if(dbUpdated) {
+            await fileServices.deleteFile(oldFilePath);
+            isOldFileDeleted = true;
         }
 
         res.status(200).json({message: "Lesson updated successfully"});
-
-
+            
     } catch (err){
-        // Rollback new file if DB Fails
-        if (newPath?.absolutePath){
+        if (!dbUpdated && newPath?.absolutePath){
             try{
                 await fs.promises.unlink(newPath.absolutePath);
             } catch {}
         }
+
         console.error("Update error: ", err);
 
         return res.status(500).json({

@@ -44,7 +44,7 @@ exports.getInstructorCourses = async (userId, page, limit) => {
     return result.rows;
 };
 
-exports.getCourseById = async (client = db,courseId) => {
+exports.getCourseById = async (courseId, client = db) => {
     const result = await client.query(
         `
         SELECT * FROM lms.courses

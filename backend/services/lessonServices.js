@@ -5,14 +5,14 @@ const courseServices = require("./courseServices");
 const fileServices = require("./fileServices");
 
 
-exports.createLesson = async ({module_id, title,order_index, is_preview, content_url}) => {
+exports.createLesson = async ({module_id, title,order_index, is_preview, file_id}) => {
     const result = await db.query(
         `
-        INSERT INTO lms.lessons (module_id, title, order_index, is_preview, content_url)
+        INSERT INTO lms.lessons (module_id, title, order_index, is_preview, file_id)
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *
         `,
-        [module_id, title,order_index, is_preview, content_url]
+        [module_id, title,order_index, is_preview, file_id]
     );
 
     return result.rows[0];
@@ -50,7 +50,7 @@ exports.getCourseByModuleId = async (module_id, client = db) => {
     return result
 }
 
-exports.getLessonById = async (client = db, id) => {
+exports.getLessonById = async (id, client = db) => {
     const lesson = await client.query(
         `
         SELECT * FROM lms.lessons
